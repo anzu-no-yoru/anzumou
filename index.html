@@ -496,6 +496,23 @@ function wxToday(){const q=new URLSearchParams(location.search);let w=q.get('w')
 function wxName(x){return (x.moon?L('🌕 満月の ','🌕 Full moon · '):'')+WXS[x.w].icon+WXS[x.w].name;}
 let WX={w:'hare',moon:false,on:false},WIND_A=0,DEEP=0;   // DEEP＝夢の深さ（2＝連勝中で ぐっすり・1＝負けたあとで ねがえり）
 const wxA=()=>(!SIM&&WX.on)?WX.w:'hare';
+// とぶ先の点線（2026-11-15 だいさん「どこに飛ぶのか少しわかりづらかった」）：いま押したら どこまで すべるかを 自分にだけ見せる。
+// 土俵ごとの すべり・たぬきの曲がり・海の貝がらも 計算に入れる。当たる相手には 輪（ど真ん中かどうか＝ピタッ は見せない）。だれにでも同じに出るので 公平
+let GUIDE=true;
+function guidePath(p){const f=fricNow(),dv=R0*p.c.pow/Math.sqrt(p.c.mass)*stSpd(),sh=STG[stage].shell;
+  let x=p.x,y=p.y,vx=p.vx+Math.cos(p.ang)*dv,vy=p.vy+Math.sin(p.ang)*dv,cv=p.c.curve?30/dil():0,hit=null;const pts=[[x,y]];
+  for(let k=0;k<600;k++){if(cv>0){cv--;const a=CURVE_A*dil()*Math.sign(p.spin),c=Math.cos(a),sn=Math.sin(a),v0=vx;vx=v0*c-vy*sn;vy=v0*sn+vy*c;}
+    x+=vx;y+=vy;vx*=f;vy*=f;if(sh){const d=Math.hypot(x-cx,y-cy);if(d>ringR*0.8&&d<ringR*0.97){vx*=sh;vy*=sh;}}
+    if(k%3===0)pts.push([x,y]);
+    for(const o of P){if(o===p||o.out)continue;if(Math.hypot(o.x-x,o.y-y)<p.r+o.r){hit=o;break;}}
+    if(hit||Math.hypot(vx,vy)<R0*0.0006||Math.hypot(x-cx,y-cy)>ringR+p.r*2)break;}
+  pts.push([x,y]);return{pts,hit,out:Math.hypot(x-cx,y-cy)>ringR};}
+function drawGuide(t){if(!GUIDE||SIM||WATCH||!P||!(state==='play'||state==='ready'))return;const p=P[myI()];if(!p||p.out||p.fun>0)return;
+  const g=guidePath(p),x=ctx,ok=p.cd<=0;x.save();x.globalAlpha=ok?0.9:0.35;x.strokeStyle=g.out?'#ff6b6b':'#ffd166';x.lineWidth=3;x.setLineDash([7,7]);x.lineDashOffset=-t/40;
+  x.beginPath();g.pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();x.setLineDash([]);
+  if(g.hit){x.lineWidth=4;x.strokeStyle='#ffd166';x.beginPath();x.arc(g.hit.x,g.hit.y,g.hit.r+7+2*Math.sin(t/90),0,7);x.stroke();}
+  else{const[e,f2]=g.pts[g.pts.length-1];x.fillStyle=x.strokeStyle;x.beginPath();x.arc(e,f2,5,0,7);x.fill();}
+  x.restore();}
 function fricNow(){const f=STG[stage].fric;return wxA()==='ame'&&f<0.97?f+0.012:f;}   // 雨＝すべる。土・砂漠だけ（雪・海・宇宙は もともと つるつるで、雨まで足すと突進が 0.26倍まで遅くなった → 見た目だけ・Fable 2026-11-10）
 let DAILY={};try{DAILY=JSON.parse(localStorage.getItem('anzumou_daily')||'{}');}catch(e){}
 let MODE='free',EP=null,FSTG=null,MLV=null;   // free＝ふつうの たいせん／story＝ものがたり／daily＝きょうの取組
@@ -1118,7 +1135,7 @@ function draw(t){
   for(const w of waves){const k=1-w.life/24;ctx.globalAlpha=w.life/24;ctx.strokeStyle=w.c||'#fff6c0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(w.x,w.y,w.r+(w.max-w.r)*k,0,7);ctx.stroke();
     ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r+(w.max-w.r)*k*0.7,0,7);ctx.stroke();}ctx.globalAlpha=1;
   for(const q of parts){ctx.globalAlpha=Math.max(0,q.life/30);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.s,0,7);ctx.fill();}ctx.globalAlpha=1;
-  if(P)for(const p of P)drawPoyo(p,t);
+  if(P)drawGuide(t);for(const p of P)drawPoyo(p,t);
   if(P)for(const p of P){if(p.tame>0&&!p.out&&state==='play'){const bl=0.55+0.45*Math.sin(t/70),n=6;ctx.save();ctx.globalAlpha=bl;ctx.font=`${Math.max(11,p.r*0.32)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";   // ため中：体のまわりに 力こぶの輪（黄色・点滅）
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(p.x,p.y,p.r*1.32,0,7);ctx.stroke();ctx.setLineDash([]);
     for(let k=0;k<n;k++){const a=k/n*Math.PI*2+t/600;ctx.fillText('💪',p.x+Math.cos(a)*p.r*1.32,p.y+Math.sin(a)*p.r*1.32);}ctx.textBaseline='alphabetic';ctx.restore();}}
