@@ -110,6 +110,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <div class="row2"><button id="bRec" class="ghost">🏅 きろく</button><button id="bDiary" class="ghost">📔 夢日記</button></div>
     <button id="bInstall" class="ghost" hidden style="width:100%;margin:5px 0">📲 ホーム画面に置く（アプリのように ひらける）</button>
     <p id="iosHint" hidden>📲 iPhone は、下の 共有ボタン →「ホーム画面に追加」で、アプリのように 全画面で ひらけます</p>
+    <button id="bShk" class="ghost" style="width:100%;margin:5px 0">🌀 画面の揺れ：ふつう</button>
     <button id="bLang" class="ghost" style="width:100%;margin:5px 0">🌐 English</button>
     <div><button id="bMoreClose" class="go">とじる</button></div>
   </div>
@@ -528,6 +529,9 @@ let pick=['anzu','oni'],stage='yuki',stageSel='omakase';
 
 const WIN=3,ROUND_T=30,HOLD=24;   // 長押し＝0.4秒（60fps で24コマ）
 let P,ringR,state='menu',cpu=false,score=[0,0],roundT=0,shake=0,parts=[],banner=null,last=performance.now(),freeze=0,flakes=[];
+// 画面の揺れの強さ（2026-11-25）：ふつう1・よわい0.4・なし0。☰ もっと で切りかえ（localStorage anzumou_shk）。決めていない人は 端末の「視差効果を減らす」がオンなら よわい
+const SHK_LV=[1,0.4,0];let SHK=1;try{const s=localStorage.getItem('anzumou_shk');SHK=s!=null&&SHK_LV.includes(+s)?+s:(matchMedia('(prefers-reduced-motion: reduce)').matches?0.4:1);}catch(e){}
+const shkName=()=>SHK>=1?L('ふつう','normal'):SHK>0?L('よわい','low'):L('なし','off');
 let INTRO=0,lastUt=-1,KORA=[1,1],UT=null,utRound=-1,UT_V=0.012,UT_A0=1.0,UT_A1=0.6,UT_CD=60,TUT=0,tutT=0,CL=null,SIM=false,WATCH=false,PRACTICE=false,pushes=0,pushed=0,waves=[];
 let PITA_A=0.10,PITA_MUL=1.15,SP_WARN=20;const SHARE_URL='https:'+'/'+'/anzu-no-yoru.github.io/anzumou/';   // ピタッ（真芯）の幅と強さ・コンピューターの必殺技の予告「！」の長さ（simulate で試せるよう let）（2026-11-09 Fable のレビューで）
 // つるつるの土俵のバランス（2026-11-10 だいさん「直して」）：どの土俵でも、1回の突進で すべる距離を 土と同じにする（つるつる＝ゆっくり長く すべる・砂＝速く短く止まる）。
@@ -566,9 +570,13 @@ const SND=(()=>{let ac=null,master,sfxG,bgmG,nb,on=true,next=0,stp=0,phrase=null
   function unlock(){init();if(ac&&ac.state==='suspended'&&on)ac.resume();}
   const ok=()=>ac&&on&&!SIM&&ac.state==='running';
   function env(g,t,a,v,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,v),t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
-  function tone(type,f0,f1,t,a,dec,v,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
+  // 効果音を毎回少し変える（2026-11-25）：同じ音が続くと機械っぽいので、くり返す音だけ 高さ ±6%（約1半音）・大きさ ±1.5dB。
+  // 乱数は SND の中だけの小さなもの（Math.random を使うと リールの SEED＝同じ1番の録り直し が ずれる）。曲・勝ち負け・ファンファーレは そのまま
+  let pv=1,vv=1,vs=0x2545F491;const vr=()=>{vs^=vs<<13;vs^=vs>>>17;vs^=vs<<5;return(vs>>>0)/4294967296;};
+  const VARY={hit:1,dash:1,grip:1,clash:1,click:1,pita:1,pita2:1,hataki:1,suka:1,tame:1,pon:1,kana:1,out:1,jump:1};
+  function tone(type,f0,f1,t,a,dec,v,dest){const o=ac.createOscillator(),g=ac.createGain();o.type=type;f0*=pv;if(f1)f1*=pv;v*=vv;o.frequency.setValueAtTime(f0,t);
     if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+a+dec);env(g,t,a,v,dec);o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+a+dec+0.05);}
-  function noise(t,dur,v,ft,f,q,f1,dest){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;fl.type=ft;fl.frequency.setValueAtTime(f,t);
+  function noise(t,dur,v,ft,f,q,f1,dest){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;fl.type=ft;f*=pv;if(f1)f1*=pv;v*=vv;fl.frequency.setValueAtTime(f,t);
     if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q||1;env(g,t,0.004,v,dur);s.connect(fl);fl.connect(g);g.connect(dest||sfxG);s.start(t);s.stop(t+dur+0.05);}
   function taiko(t,v,dest){tone('sine',120,46,t,0.004,0.45,v,dest);noise(t,0.07,v*0.45,'lowpass',700,1,null,dest);}
   function ka(t,v,dest){noise(t,0.035,v,'bandpass',2600,4,null,dest);tone('square',1250,null,t,0.002,0.03,v*0.25,dest);}
@@ -608,7 +616,8 @@ const SND=(()=>{let ac=null,master,sfxG,bgmG,nb,on=true,next=0,stp=0,phrase=null
   const VB={pita:()=>40,hit:a=>Math.round(Math.min(120,50+(a||1)*8)),out:()=>250,wan:()=>140,jump:()=>[70,50,70],kana:()=>170,pon:()=>120,kozuchi:()=>[60,40,60,40,110],clash:()=>[120,60,160],koraeta:()=>[90,60,160],utchari:()=>[120,60,250],fanfare:()=>[150,80,150,80,300],win:()=>[120,70,200],lose:()=>280};   // 2026-11-10 だいさん「ぶるぶるうるさい」→ 連打（grip）では鳴らさず、全体を約4〜5割短く
   function buzz(ms){if(vib&&!SIM&&!WATCH)try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
   function play(k,a){if(vib&&!SIM&&!WATCH&&VB[k])try{if(navigator.vibrate)navigator.vibrate(VB[k](a));}catch(e){}   // ふるえ：Android のみ（iPhone のブラウザはふるえない）
-    if(!ok())return;try{fx[k](a);}catch(e){console.warn('snd',k,e);}}
+    if(!ok())return;if(VARY[k]){pv=1+(vr()*2-1)*0.06;vv=Math.pow(10,(vr()*2-1)*1.5/20);}
+    try{fx[k](a);}catch(e){console.warn('snd',k,e);}finally{pv=1;vv=1;}}
   // 曲：土俵ごとに音階と速さを変える（土＝明るい陽の音階・雪＝都節で鈴・宇宙＝ゆっくりの和音）。土俵がせまくなると少し速く
   const SC={tsuchi:{root:293.66,sc:[0,2,5,7,9],bpm:116,drum:2,inst:'koto'},yuki:{root:392,sc:[0,1,5,7,8],bpm:92,drum:1,inst:'bell'},uchu:{root:220,sc:[0,2,4,7,9],bpm:66,drum:0,inst:'pad'},sabaku:{root:277.18,sc:[0,1,4,5,7],bpm:100,drum:1,inst:'koto'},umi:{root:329.63,sc:[0,2,4,7,9],bpm:84,drum:0,inst:'bell'}};
   function mkPhrase(){const p=[];let n=3;for(let i=0;i<16;i++){if(i%2&&Math.random()<0.4){p.push(null);continue;}
@@ -1107,7 +1116,9 @@ function draw(t){
     for(const [x,w] of[[0.15,0.5],[0.7,0.6]]){ctx.beginPath();ctx.ellipse(W*x,H*0.97,W*w,H*0.12,0,Math.PI,0);ctx.fill();}}
   if(th&&th.waves){ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;for(let k=0;k<14;k++){const y=(k*67)%H,x0=((k*131)+t*0.02*(k%3+1))%(W+120)-60;
     ctx.beginPath();for(let q=0;q<4;q++){ctx.moveTo(x0+q*16+8,y);ctx.arc(x0+q*16,y,8,0,Math.PI,true);}ctx.stroke();}}
-  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  {Math.random();Math.random();   // 乱数を2つ使うのは前のまま（リールの SEED＝同じ1番の録り直し が ずれないように）
+    const k=shake*0.5*SHK*Math.min(1,0.35+shake/18);   // 画面の揺れ（2026-11-25）：毎コマばらばら→ なめらかな波を重ねる（ざらざら震えない）。強い当たりほど大きく、shake は前と同じに減っていく。SHK＝揺れの強さの設定
+    if(k>0.05)ctx.translate(k*(0.62*Math.sin(t*0.051)+0.38*Math.sin(t*0.067+1.3)),k*(0.6*Math.sin(t*0.058+2.1)+0.4*Math.sin(t*0.041+0.4)));}
   // 土俵
   ctx.fillStyle=th?th.ring:css('--ring');ctx.beginPath();ctx.arc(cx,cy,R0+18,0,7);ctx.fill();
   if(th&&th.stars){ctx.fillStyle='rgba(0,0,0,.12)';for(const [a,b,c] of [[-.4,-.3,.12],[.35,.2,.09],[-.1,.45,.07],[.5,-.4,.06]]){ctx.beginPath();ctx.arc(cx+a*R0,cy+b*R0,c*R0,0,7);ctx.fill();}}
@@ -1365,6 +1376,8 @@ const $=id=>document.getElementById(id);
 $('bPick').onclick=$('vsCv').onclick=()=>{$('title').hidden=true;$('pickP').hidden=false;renderPick();pvT0=performance.now();};
 $('bPickOk').onclick=()=>{$('pickP').hidden=true;$('title').hidden=false;homeInfo();};
 $('bMore').onclick=()=>{$('title').hidden=true;$('moreP').hidden=false;};$('bMoreClose').onclick=()=>{$('moreP').hidden=true;$('title').hidden=false;};
+{const sb=$('bShk'),st=()=>sb.textContent=L('🌀 画面の揺れ：','🌀 Screen shake: ')+shkName();st();
+  sb.onclick=()=>{SHK=SHK_LV[(SHK_LV.indexOf(SHK)+1)%SHK_LV.length];try{localStorage.setItem('anzumou_shk',String(SHK));}catch(e){}st();};}   // ふつう→よわい→なし→ふつう（メニューでは step が回らず shake が減らないので、ためしに揺らすことはしない）
 $('bLang').textContent=EN?'🌐 日本語にする':'🌐 English';$('bLang').onclick=()=>{try{localStorage.setItem('anzumou_lang',EN?'ja':'en');}catch(e){}location.replace(location.pathname);};
 // ホーム画面に置く（公開のページだけ）：Android は ボタン、iPhone は やり方を1行
 let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('bInstall').hidden=false;});
