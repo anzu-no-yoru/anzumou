@@ -98,7 +98,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     </div>
     <button id="b1p" class="go big">たいせん</button>
     <div class="row2"><button id="bDaily" class="go b2">📅 きょうの取組</button><button id="bStory" class="go b2">📜 ものがたり</button></div>
-    <button id="bNet" class="go b2" style="width:100%;margin:4px 0">🌐 ネットたいせん（リンクを送って友だちと）</button>
+    <button id="bNet" class="go b2" style="width:100%;margin:4px 0">🌐 ネットたいせん（だれかと・友だちと）</button>
     <div class="row2"><button id="bPick" class="ghost">🐩 えらぶ</button><button id="bHow" class="ghost">📖 あそびかた</button><button id="bMore" class="ghost">☰ もっと</button></div>
     <p id="keyHint"><b>ちょん</b>＝突進　<b>下の丸ボタン</b>か<b>長押し</b>＝必殺技（キーボードは <kbd>スペース</kbd>）</p>
   </div>
@@ -136,8 +136,10 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
 <div class="panel" id="netP" hidden>
   <div class="box">
     <h2 style="margin:0 0 4px">🌐 ネットたいせん</h2>
-    <p id="netLead">はなれた友だちと つないで取ります。<br>ひとりが「合言葉をつくる」→ 出てきた<b>リンクを送る</b>。友だちは リンクを タップするだけ（合言葉 4けたを 入れても 入れます）。</p>
-    <button id="bHost" class="go">合言葉をつくる</button>
+    <p id="netLead">🎲で いま あそんでいる だれかと、合言葉で 友だちと 取ります。<br>友だちとは：ひとりが「合言葉をつくる」→ 出てきた<b>リンクを送る</b>。友だちは リンクを タップするだけ（合言葉 4けたを 入れても 入れます）。</p>
+    <button id="bRand" class="go">🎲 だれかと たいせん</button>
+    <p id="randNote" style="font-size:12px;color:var(--sub);margin:2px 0 10px">いま あそんでいる だれかと 自動で組みます。20秒 だれも来なければ コンピューターと 取ります</p>
+    <button id="bHost" class="go b2">合言葉をつくる（友だちと）</button>
     <button id="bInvite" class="go b2" hidden>🔗 リンクを送る</button>
     <div style="display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0">
       <input id="netCode" inputmode="numeric" maxlength="4" placeholder="4けた" style="font-size:22px;width:6em;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
@@ -351,14 +353,14 @@ const HOW_EN=EN?`<h2>📖 How to Play</h2>
 <div style="text-align:center"><button id="bHowClose" class="go">Close</button></div>`:'';
 if(EN){document.title='Anzumou — Anzu\'s Dream Sumo';const Q=(q,h)=>{const e=document.querySelector(q);if(e)e.innerHTML=h;},labs=document.querySelectorAll('#pickP .lab');
   Q('#bBack','← Menu');Q('#title h1','Anzumou <span style="font-size:15px">Night Ring</span>');Q('#title .tag','Sumo in the folktale dreams of Anzu, a sleeping toy poodle');
-  Q('#b1p','Battle');Q('#bNet','🌐 Online Battle (send a link to a friend)');Q('#bPick','🐩 Choose');Q('#bHow','📖 How to Play');Q('#bMore','☰ More');
+  Q('#b1p','Battle');Q('#bNet','🌐 Online Battle (anyone or a friend)');Q('#bPick','🐩 Choose');Q('#bHow','📖 How to Play');Q('#bMore','☰ More');
   Q('#keyHint','<b>Tap</b> = dash　<b>Round button</b> or <b>hold</b> = Special (keyboard: <kbd>Space</kbd>)');
   Q('#moreH','☰ More');Q('#bpr','Practice');Q('#bw','👀 Watch');Q('#bRec','🏅 Records');Q('#bDiary','📔 Dream Diary');Q('#bInstall','📲 Add to Home Screen (opens like an app)');
   Q('#iosHint','📲 On iPhone: Share button → “Add to Home Screen” to open it full-screen like an app');Q('#bMoreClose','Close');
   if(labs.length>=5){labs[0].innerHTML='🔴 You <small style="font-weight:400">(win in 📜Stories to make new friends)</small>';labs[1].innerHTML='🔵 Opponent';labs[2].innerHTML='Ring';labs[3].innerHTML='Computer level';
     labs[4].innerHTML='Moves left / right of the Special button <small style="font-weight:400">(2 uses per round · the computer uses the same moves)</small>';}
-  Q('#bPickOk','OK');Q('#netP h2','🌐 Online Battle');Q('#netLead','Play a friend far away.<br>One of you taps “Create a code” → <b>send the link</b>. Your friend just taps the link (typing the 4-digit code also works).');
-  Q('#bHost','Create a code');Q('#bInvite','🔗 Send invite link');Q('#bJoin','Join');document.getElementById('netCode').placeholder='4 digits';
+  Q('#bPickOk','OK');Q('#netP h2','🌐 Online Battle');Q('#netLead','Play someone online now (🎲) or a friend with a code.<br>With a friend: One of you taps “Create a code” → <b>send the link</b>. Your friend just taps the link (typing the 4-digit code also works).');
+  Q('#bHost','Create a code (with a friend)');Q('#bRand','🎲 Battle someone');Q('#randNote','You are paired automatically with someone playing now. If nobody comes in 20 seconds, you play the computer.');Q('#bInvite','🔗 Send invite link');Q('#bJoin','Join');document.getElementById('netCode').placeholder='4 digits';
   Q('#netNote','Your character is the one picked on the Choose screen. The ring is the host\'s. If the line drops, the game waits up to 25 seconds and resumes. Use home or mobile internet (some office networks block it).');Q('#bNetClose','Close');
   Q('#storyP h2','📜 Stories');Q('#storyP .box>p','Anzu dreams her way into Japanese folktales. Each tale\'s ring opens on the day its reel is posted on Instagram <b>@anzu_no_yoru</b>');
   Q('#srcBox summary','📚 Where the tales come from');Q('#srcBox p','The dream versions are shortened to 30 seconds. The original tales can be read for free on Aozora Bunko (in Japanese)');Q('#bStoryClose','Close');
@@ -680,10 +682,11 @@ const myI=()=>NET&&NET.role==='guest'?1:0;
 const netMsg=t=>{const e=document.getElementById('netMsg');if(e)e.textContent=t;};
 function netSend(m){try{if(NET&&NET.conn&&NET.conn.open)NET.conn.send(m);}catch(e){}}
 function loadPeer(){return new Promise((ok,ng)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>ng(new Error('load'));document.head.appendChild(sc);});}
-function netClose(){if(NET){try{NET.conn&&NET.conn.close();}catch(e){}try{NET.peer&&NET.peer.destroy();}catch(e){}}NET=null;if(MODE==='net')MODE='free';}
+function netClose(){if(NET){if(NET.rand){if(NET.conn)NET.conn.open=false;try{NET.room&&NET.room.leave();}catch(e){}}else{try{NET.conn&&NET.conn.close();}catch(e){}try{NET.peer&&NET.peer.destroy();}catch(e){}}}NET=null;if(MODE==='net')MODE='free';}
 function netGiveUp(){if(!NET)return;netClose();INTRO=0;STP=null;banner={t:L('つながりが 切れました','Connection lost'),life:120};if(state!=='menu'){state='over';document.getElementById('over').hidden=true;document.getElementById('bBack').hidden=true;document.getElementById('title').hidden=false;state='menu';homeInfo();}netMsg(L('つながりが 切れました','Connection lost'));}
 // 切れたとき（2026-11-10）：試合の途中なら すぐ やめずに つなぎ直す。親は 25秒 待つ（ゲームは止まる）。子は 同じ合言葉で 入り直す（6回まで）。つながったら 続きから
-function netLost(c){if(!NET||(c&&NET.conn!==c))return;const mid=MODE==='net'&&P&&state!=='menu';
+function netLost(c){if(!NET||(c&&NET.conn!==c))return;if(NET.rand){netGiveUp();return;}   // だれかと：つなぎ直しは しない（同じ人に もう一度 会う手だてが無い）
+  const mid=MODE==='net'&&P&&state!=='menu';
   if(mid&&NET.role==='host'&&NET.peer&&!NET.peer.destroyed){if(NET.wait)return;try{NET.conn&&NET.conn.close();}catch(e){}NET.conn=null;NET.wait=performance.now();return;}
   if(mid&&NET.role==='guest'&&(NET.retry||0)<6){const code=NET.code,n=(NET.retry||0)+1,w=NET.wait||performance.now();try{NET.conn&&NET.conn.close();}catch(e){}try{NET.peer&&NET.peer.destroy();}catch(e){}
     NET={role:'guest',code,retry:n,wait:w};setTimeout(()=>{if(NET&&NET.retry===n&&!NET.peer)netJoin(code,true);},n>1?2500:400);return;}
@@ -709,6 +712,40 @@ async function netJoin(code0,retry){const code=String(code0||document.getElement
   peer.on('open',()=>{if(!NET||NET.peer!==peer)return;const c=peer.connect('anzumou-'+code,{reliable:true});netWire(c);c.on('open',()=>{if(!NET||NET.conn!==c)return;netMsg(L('つながりました！ はじまるのを 待っています…','Connected! Waiting for the match to start…'));netSend({t:'hi',c:CH[pick[0]],sk:SKSEL});});
     if(!retry)setTimeout(()=>{if(NET&&NET.peer===peer&&!(NET.conn&&NET.conn.open))netMsg(L('つながりません。合言葉を 確かめてください','No answer. Please check the code'));},9000);});
   peer.on('error',e=>{if(!NET||NET.peer!==peer)return;if(NET.retry){netLost();return;}netMsg(e.type==='peer-unavailable'?L('その合言葉の人が いません','Nobody is waiting with that code'):L('つなげませんでした（','Could not connect (')+e.type+L('）。お試しのページや 会社のネットでは つながりません','). It does not work on preview pages or some office networks'));});}
+// 🎲 だれかと たいせん（2026-11-27 だいさん「だれかとたいせん、作って」）：Trystero（MIT・dmotz/trystero）で 公開の中継（Nostr）を 待ち合わせに借り、
+// ロビーに来た人と 自動で2人組（サーバー・アカウントなし）。id の小さい方が ask → 相手 ok → 言った方が go で決まり＝言った方が親（合言葉の親と同じ動き）・言われた方が子。
+// 組めたら ほかの人には busy。試合の やりとりは 合言葉のときと同じ（conn の形を まねる randConn）。RAND_WAIT だれも来なければ コンピューターと。切れたら つなぎ直さずに おしまい
+const RAND_Q=new URLSearchParams(location.search),RAND_WAIT=+RAND_Q.get('randwait')||20000,RAND_LOBBY=RAND_Q.get('lobby')?'anzumou-lobby-test-'+RAND_Q.get('lobby'):'anzumou-lobby-v1';   // テスト用 ?lobby=x（本番のロビーに入らない）・?randwait=ミリ秒
+function loadTry(){return new Promise((ok,ng)=>{if(window.TRY)return ok();const sc=document.createElement('script');sc.src='lib/trystero_anzumou.min.js';sc.onload=()=>window.TRY?ok():ng(new Error('load'));sc.onerror=()=>ng(new Error('load'));document.head.appendChild(sc);});}
+function randConn(act,pid){const h={};const c={open:true,pid,on:(k,f)=>{(h[k]||(h[k]=[])).push(f);},emit:(k,m)=>(h[k]||[]).forEach(f=>{try{f(m);}catch(e){}}),
+  send:m=>{if(!c.open)return;try{const r=act.send(m,{target:pid});r&&r.catch&&r.catch(()=>{});}catch(e){}},close:()=>{if(!c.open)return;c.open=false;c.emit('close');}};return c;}
+async function netRand(){netClose();$('bInvite').hidden=true;gcEv('rand');netMsg(L('じゅんび中…','Getting ready…'));
+  try{await loadTry();}catch(e){netMsg(L('つなぐ道具を 読めませんでした（ネットを確かめてください）','Could not load the network library (check your connection)'));return;}
+  let room;try{room=TRY.joinRoom({appId:'anzu-no-yoru/anzumou'},RAND_LOBBY);}catch(e){netMsg(L('つなげませんでした','Could not connect'));return;}
+  const R={rand:1,role:null,room,conn:null,me:null,seen:[],asking:null,pend:null,cool:{},t0:performance.now()};NET=R;
+  const live=()=>NET===R,free=()=>live()&&!R.conn&&!R.asking&&!R.pend;
+  const mm=room.makeAction('mm'),gm=room.makeAction('g');
+  const tell=(pid,t)=>{try{const r=mm.send({t},{target:pid});r&&r.catch&&r.catch(()=>{});}catch(e){}};
+  const tryAsk=pid=>{if(!free()||!R.me||!(R.me<pid)||(R.cool[pid]||0)>performance.now())return;R.asking=pid;tell(pid,'ask');setTimeout(()=>{if(live()&&R.asking===pid){R.asking=null;R.cool[pid]=performance.now()+3000;}},4000);};
+  const commit=(pid,role)=>{R.asking=R.pend=null;R.role=role;const c=randConn(gm,pid);R.conn=c;netWire(c);gcEv('rand-ok');
+    R.seen.forEach(p=>{if(p!==pid)tell(p,'busy');});
+    if(role==='guest'){netMsg(L('あいてが 見つかりました！ はじまるのを 待っています…','Found someone! Waiting for the match to start…'));c.send({t:'hi',c:CH[pick[0]],sk:SKSEL});}
+    else netMsg(L('あいてが 見つかりました！','Found someone!'));};
+  room.getSelf().then(s=>{if(!live())return;R.me=s.peerId;R.seen.forEach(tryAsk);}).catch(()=>{});
+  room.onPeerJoin(({peerId})=>{if(!live())return;if(!R.seen.includes(peerId))R.seen.push(peerId);if(R.conn)tell(peerId,'busy');else tryAsk(peerId);});
+  room.onPeerLeave(({peerId})=>{if(!live())return;R.seen=R.seen.filter(p=>p!==peerId);if(R.asking===peerId)R.asking=null;if(R.pend===peerId)R.pend=null;if(R.conn&&R.conn.pid===peerId)R.conn.close();});
+  mm.onMessage((d,ctx)=>{if(!live()||!d)return;const pid=ctx&&ctx.peerId;if(!pid)return;
+    if(d.t==='ask'){if(free()){R.pend=pid;tell(pid,'ok');setTimeout(()=>{if(live()&&R.pend===pid)R.pend=null;},4000);}else tell(pid,'no');}
+    else if(d.t==='ok'){if(live()&&!R.conn&&R.asking===pid){tell(pid,'go');commit(pid,'host');}else tell(pid,'no');}
+    else if(d.t==='go'){if(R.pend===pid&&!R.conn)commit(pid,'guest');else tell(pid,'no');}
+    else if(d.t==='no'){if(R.asking===pid){R.asking=null;R.cool[pid]=performance.now()+3000;}if(R.pend===pid)R.pend=null;}
+    else if(d.t==='busy'){R.seen=R.seen.filter(p=>p!==pid);}});
+  gm.onMessage((d,ctx)=>{if(live()&&R.conn&&ctx&&ctx.peerId===R.conn.pid)R.conn.emit('data',d);});
+  const tick=setInterval(()=>{if(!live()||R.conn){clearInterval(tick);return;}const left=Math.ceil((RAND_WAIT-(performance.now()-R.t0))/1000);
+    if(left>0){netMsg(L('だれかを さがしています…（あと '+left+' 秒）','Looking for someone… ('+left+' s)'));R.seen.forEach(tryAsk);return;}
+    if(R.asking||R.pend)return;   // ちょうど組むところ
+    clearInterval(tick);netClose();gcEv('rand-cpu');netMsg(L('だれも 来なかったので、コンピューターと 取ります','Nobody came, so you will play the computer'));
+    setTimeout(()=>{if(NET||$('netP').hidden)return;$('netP').hidden=true;MODE='free';EP=null;FSTG=null;MLV=null;newMatch(true);},1300);},1000);}
 function netStart(){MODE='net';EP=null;MLV=null;FSTG=null;newMatch(false);netSend({t:'start',c:NETC,sk:NSK});}
 function onNet(m){if(!NET)return;
   if(NET.role==='host'){
@@ -1419,7 +1456,7 @@ document.getElementById('bRe').onclick=()=>{if(MODE==='net'&&NET){if(NET.role===
 $('bShare').onclick=shareGo;$('bVid').onclick=vidGo;
 document.getElementById('bNet').onclick=()=>{document.getElementById('title').hidden=true;document.getElementById('netP').hidden=false;netMsg(NET&&NET.conn&&NET.conn.open?L('つながっています','Connected'):'');};
 document.getElementById('bNetClose').onclick=()=>{netClose();$('bInvite').hidden=true;document.getElementById('netP').hidden=true;document.getElementById('title').hidden=false;};
-document.getElementById('bHost').onclick=()=>netHost();document.getElementById('bJoin').onclick=()=>netJoin();$('bInvite').onclick=netInvite;
+document.getElementById('bHost').onclick=()=>netHost();$('bRand').onclick=()=>netRand();document.getElementById('bJoin').onclick=()=>netJoin();$('bInvite').onclick=netInvite;
 // リンクで来た人（?room=1234）：合言葉を打たずに そのまま入る
 {const rm=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'');if(rm.length===4){try{history.replaceState(null,'',location.pathname);}catch(e){}$('title').hidden=true;$('netP').hidden=false;$('netCode').value=rm;netJoin(rm);}}
 document.getElementById('bMenu').onclick=()=>{setPause(false);STP=null;SB=[null,null];netClose();INTRO=0;MODE='free';EP=null;FSTG=null;MLV=null;document.getElementById('bBack').hidden=true;document.getElementById('over').hidden=true;document.getElementById('title').hidden=false;state='menu';homeInfo();};
