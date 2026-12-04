@@ -579,7 +579,7 @@ let PK=['anzu','oni'];   // この試合のキャラ
 // あなた（0番・手前）＋おまかせのコンピューター3人。こらえろ！・うっちゃり は なし。左右の技は使える（よける・はたきは ねらう相手に）。2人のときの動きは変えない
 const Y4C=['#ff6b6b','#4d9de0','#7bd389','#f5b942'];let Y4={ks:[],win:-1,outOrder:[],self:0,rank:[]};
 const Y4ON=()=>MODE==='yonin';
-let REC4={m:0,w:0,rk:[0,0,0,0],st:0,best:0};try{Object.assign(REC4,JSON.parse(localStorage.getItem('anzumou_rec4')||'{}'));}catch(e){}   // 大乱闘の きろく（番付の点には入れない）
+let REC4={m:0,w:0,rk:[0,0,0,0],st:0,best:0,nw:0};try{Object.assign(REC4,JSON.parse(localStorage.getItem('anzumou_rec4')||'{}'));}catch(e){}   // 大乱闘の きろく（番付の点には入れない）。nw＝「ふつう」で 1位になれなかった回数の つづき（🌱よわい を すすめるため）
 function rec4Save(){try{localStorage.setItem('anzumou_rec4',JSON.stringify(REC4));}catch(e){}}
 const ORD=n=>L(n+'位',['1st','2nd','3rd','4th'][n-1]||n+'th');
 // ねらう相手：近い人ほど・土俵ぎわにいる人ほど ねらう（少しのあいだ 同じ相手を ねらい続ける）
@@ -607,11 +607,14 @@ function matchEnd4(){state='over';if(SIM)return;const me=myI(),rk=Y4.rank.indexO
   $('winTxt').textContent=win?L('🏆 あなたの勝ち！','🏆 You win!'):'🏆 '+P[w].c.icon+P[w].c.name+L(' の勝ち！',' wins!');$('winTxt').style.color=P[w].team;
   $('scoreTxt').innerHTML=Y4.rank.map((i,k)=>`<span style="white-space:nowrap">${ORD(k+1)} ${P[i].c.icon}${P[i].c.name}${i===me&&!WATCH?L('（あなた）',' (you)'):''}</span>`).join('　');
   const rl=$('recLine');rl.textContent='';$('titleLine').textContent='';
-  if(counting()){REC4.m++;REC4.rk[rk-1]=(REC4.rk[rk-1]||0)+1;if(rk===1){REC4.w++;REC4.st++;REC4.best=Math.max(REC4.best,REC4.st);}else REC4.st=0;rec4Save();
+  if(counting()){REC4.m++;REC4.rk[rk-1]=(REC4.rk[rk-1]||0)+1;if(rk===1){REC4.w++;REC4.st++;REC4.best=Math.max(REC4.best,REC4.st);}else REC4.st=0;REC4.nw=rk===1||(MLV||LV)!=='futsuu'?0:(REC4.nw||0)+1;rec4Save();
     rl.textContent=L(`🎪 あなたは ${ORD(rk)}　大乱闘 ${REC4.m}回・1位 ${REC4.w}回`,`🎪 You placed ${ORD(rk)} · Brawls ${REC4.m} · 1st ×${REC4.w}`)+(REC4.st>=2?L(`・いま${REC4.st}連続1位！`,` · ${REC4.st} wins in a row!`):'');diaryAdd4(rk);}
   try{const u=makeCard4();$('cardImg').src=u;$('aSave').href=u;}catch(e){console.warn(e);}
-  lastRP=null;$('rpBox').hidden=true;vidReset();$('bVid').hidden=true;$('tipBox').hidden=true;$('bTipLv').hidden=true;$('bShare').hidden=WATCH;$('bShare').textContent=L('結果を送る','Share result');
+  lastRP=null;$('rpBox').hidden=true;vidReset();$('bVid').hidden=true;showTip4();$('bShare').hidden=WATCH;$('bShare').textContent=L('結果を送る','Share result');
   $('dreamLine').textContent=dreamTxt();STP=null;$('over').hidden=false;}   // 大乱闘は スタンプなしで すぐ結果の画面
+// 大乱闘：「ふつう」で 3回つづけて 1位になれなかったら（3・6・9回め…だけ）🌱よわい を すすめる（2026-12-04 遊んだ人の「なかなか勝てない」から）
+function showTip4(){const box=$('tipBox'),n=REC4.nw||0;box.hidden=true;$('bTipLv').hidden=true;if(!counting()||!n||n%3)return;
+  $('tipTxt').textContent=L(`${n}回つづけて 1位を のがした…。🌱よわい で手ごたえを つかむのも手`,`No 1st place in ${n} brawls… Getting the feel on 🌱Easy is a good idea`);box.hidden=false;tipLvBtn('yowai');}
 function diaryAdd4(rk){const w=P[Y4.win].c;DIARY.unshift({d:jst(),mode:'yonin',stg:stage,a:chOf(0).name,rk,wn:w.icon+w.name,lv:MLV||LV});diarySave();}
 function shareText4(){const d=new Date(),me=myI(),rk=Y4.rank.indexOf(me)+1;
   return L(`🐩 あんずもう ${d.getMonth()+1}/${d.getDate()}　🎪 4人の大乱闘\n`,`🐩 Anzumou ${d.getMonth()+1}/${d.getDate()}  🎪 4-Way Brawl\n`)+Y4.rank.map((i,k)=>ORD(k+1)+' '+P[i].c.icon+P[i].c.name+(i===me?L('（あなた）',' (you)'):'')).join(L('　','  '))
@@ -1142,8 +1145,10 @@ function tipOf(w){const me=0,lv=MLV||LV,free=MODE==='free';
   return[L('あいての矢印がうすいとき（突進のすぐあと）が攻めどき','Attack right after the opponent dashes (while their arrow is faint)')];}
 function showTip(w){const box=$('tipBox'),b=$('bTipLv');box.hidden=true;b.hidden=true;if(!cpu||WATCH||PRACTICE||MODE==='net')return;
   const [t,lv]=tipOf(w);$('tipTxt').textContent=t;box.hidden=false;
-  if(lv){b.hidden=false;b.disabled=false;b.textContent=L(LVS[lv].icon+' '+LVS[lv].name+' にする','Switch to '+LVS[lv].icon+' '+LVS[lv].name);
-    b.onclick=()=>{LV=lv;try{localStorage.setItem('anzumou_lv',lv);}catch(e){}b.textContent=L('つよさを '+LVS[lv].icon+LVS[lv].name+' にしました（もう一番で）','Level set to '+LVS[lv].icon+LVS[lv].name+' (from the next bout)');b.disabled=true;};}}
+  if(lv)tipLvBtn(lv);}
+function tipLvBtn(lv){const b=$('bTipLv');   // ひとことの下の「つよさを切りかえる」ボタン（2人・大乱闘で同じ）
+  b.hidden=false;b.disabled=false;b.textContent=L(LVS[lv].icon+' '+LVS[lv].name+' にする','Switch to '+LVS[lv].icon+' '+LVS[lv].name);
+    b.onclick=()=>{LV=lv;try{localStorage.setItem('anzumou_lv',lv);}catch(e){}b.textContent=L('つよさを '+LVS[lv].icon+LVS[lv].name+' にしました（もう一番で）','Level set to '+LVS[lv].icon+LVS[lv].name+' (from the next bout)');b.disabled=true;};}
 // 結果を文字で送る（2026-11-09 Fable のレビューで）：送れれば navigator.share、だめなら コピー
 function shareText(){if(Y4ON())return shareText4();const d=new Date(),me=myI();
   let s=L(`🐩 あんずもう ${d.getMonth()+1}/${d.getDate()}　🔴${chOf(0).name} ${score[0]}−${score[1]} 🔵${chOf(1).name}`+(cpu?`（つよさ ${LVS[MLV||LV].name}）`:'')+`ピタッ ${pita[me]}回`,
