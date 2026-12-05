@@ -650,7 +650,7 @@ function newRound4(){waves=[];CL=null;UT=null;utRound=-1;
   const keep=PK;P=ks.map((k,i)=>{PK=[k,k];const p=mkPlayer(0),a=(WATCH||STG[stage].fld==='kawa'?Math.PI*0.75:Math.PI/2)+i*Math.PI/2;   // あなたは 手前（下）
     p.i=i;p.x=cx+Math.cos(a)*R0*0.5;p.y=cy+Math.sin(a)*R0*0.5;p.team=Y4C[i];p.spin=(i%2?-1:1)*p.c.spin;if(WATCH)p.sks=['none','none'];return p;});PK=keep;
   ringR=R0;roundT=0;fldInit();state='ready';SND.play('hakke');RPB=[];rpAcc=0;WIND_A=Math.random()*Math.PI*2;banner={k:'hk',life:60};banner.t=bnTxt(banner);freeze=SIM?1:60;parts=[];
-  Y4={ks,win:-1,outOrder:[],self:0,rank:[]};pita=[0,0,0,0];ST=mkST();for(const k in ST)ST[k]=[0,0,0,0];}
+  Y4={ks,win:-1,outOrder:[],self:0,rank:[],helped:{},chN:0,chHit:0};pita=[0,0,0,0];ST=mkST();for(const k in ST)ST[k]=[0,0,0,0];}
 // 出た人を 順に覚え、残りが1人（か 時間切れ）で 決まり。順位＝残った人（真ん中に近い順）→ あとに出た人
 function y4Check(){for(const p of P)if(p.out&&!Y4.outOrder.includes(p.i)){Y4.outOrder.push(p.i);if(!(p.hitT>0))Y4.self++;
     if(!SIM)banner=p.i===myI()&&!WATCH?{t:L('あなたは 土俵の外… ','You are out… ')+ORD(P.length-Y4.outOrder.length+1),life:80,col:p.team}:{t:p.c.icon+p.c.name+L(' 土俵の外！',' is out!'),life:50,col:p.team};}
@@ -664,10 +664,46 @@ function matchEnd4(){state='over';if(SIM)return;const me=myI(),rk=Y4.rank.indexO
   $('scoreTxt').innerHTML=Y4.rank.map((i,k)=>`<span style="white-space:nowrap">${ORD(k+1)} ${P[i].c.icon}${P[i].c.name}${i===me&&!WATCH?L('（あなた）',' (you)'):''}</span>`).join('　');
   const rl=$('recLine');rl.textContent='';$('titleLine').textContent='';
   if(counting()){REC4.m++;REC4.rk[rk-1]=(REC4.rk[rk-1]||0)+1;if(rk===1){REC4.w++;REC4.st++;REC4.best=Math.max(REC4.best,REC4.st);}else REC4.st=0;REC4.nw=rk===1||(MLV||LV)!=='futsuu'?0:(REC4.nw||0)+1;rec4Save();
-    rl.textContent=L(`🎪 あなたは ${ORD(rk)}　大乱闘 ${REC4.m}回・1位 ${REC4.w}回`,`🎪 You placed ${ORD(rk)} · Brawls ${REC4.m} · 1st ×${REC4.w}`)+(REC4.st>=2?L(`・いま${REC4.st}連続1位！`,` · ${REC4.st} wins in a row!`):'');diaryAdd4(rk);}
+    const chW=w!==me&&Y4.chHit>0&&!!Y4.helped[w];if(chW)REC4.ch=(REC4.ch||0)+1;if(chW)rec4Save();
+    rl.textContent=L(`🎪 あなたは ${ORD(rk)}　大乱闘 ${REC4.m}回・1位 ${REC4.w}回`,`🎪 You placed ${ORD(rk)} · Brawls ${REC4.m} · 1st ×${REC4.w}`)+(REC4.st>=2?L(`・いま${REC4.st}連続1位！`,` · ${REC4.st} wins in a row!`):'')+(Y4.chN?L(`・📣わっしょい ${Y4.chN}回`,` · 📣 Cheers ×${Y4.chN}`):'')+(chW?L('・⭐ 応援した '+P[w].c.name+' が 1位！',' · ⭐ '+P[w].c.name+', who you cheered, won!'):'');diaryAdd4(rk);}
   try{const u=makeCard4();$('cardImg').src=u;$('aSave').href=u;}catch(e){console.warn(e);}
   lastRP=null;$('rpBox').hidden=true;vidReset();$('bVid').hidden=true;showTip4();$('bShare').hidden=WATCH;$('bShare').textContent=L('結果を送る','Share result');
   $('dreamLine').textContent=dreamTxt();STP=null;$('over').hidden=false;}   // 大乱闘は スタンプなしで すぐ結果の画面
+// ===== 📣 外から応援「わっしょい」（2026-12-05 だいさん「負けた後、外から応援か、押し出されそうなキャラを中に押せる応援システム」）=====
+// 大乱闘で あなたが出たら、土俵の外を まわる応援団になる。タップした所（キーなら いまいる所）の外から 内へ ひと押し。
+// 押せるのは内向きだけ（落とす仕返しは なし）・3秒に1回。人だけ（コンピューターは応援しない＝コンピューターどうしの強さの数字は変わらない）
+let CHEER_V=0.022,CHEER_R=0.42,CHEER_CD=180,CHEER_SPIN=Math.PI*2/300,CHEER_WAIT=40,CHEER_HINT=true;   // CHEER_HINT＝下の使い方の文（リールを録るときは消す）
+const cheerOn=()=>Y4ON()&&!SIM&&!WATCH&&!!P&&state==='play'&&!!P[myI()]&&P[myI()].out;
+function cheerStep(dt){if(!cheerOn())return;const p=P[myI()];if(!p.gh)p.gh={a:Math.atan2(p.y-cy,p.x-cx),w:CHEER_WAIT,cd:0,fx:0,to:null};const g=p.gh;
+  if(g.w>0){g.w-=dt;return;}g.cd=Math.max(0,g.cd-dt);if(g.fx>0)g.fx-=dt;
+  if(g.to!=null){let d=g.to-g.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<0.03){g.a=g.to;g.to=null;}else g.a+=d*Math.min(1,0.35*dt);}   // タップした所へ すっと飛ぶ
+  else g.a+=CHEER_SPIN*dt*(p.spin<0?-1:1);   // ふだんは 土俵のまわりを ぐるぐる
+  const rr=Math.min(ringR+p.r0*0.8,R0+p.r0*0.3);p.r=p.r0*0.72;const m=p.r+4;p.x=Math.max(m,Math.min(W-m,cx+Math.cos(g.a)*rr));p.y=Math.max(m+60,Math.min(H-m,cy+Math.sin(g.a)*rr));p.vx=p.vy=0;   // 縦の画面では 土俵が横いっぱい＝はみ出さないように 画面の中へ
+p.ang=g.a+Math.PI;}
+// a＝押す向き（土俵の真ん中から見た角度）。null なら 応援団の いる所
+function cheer(a){if(!cheerOn())return false;const p=P[myI()],g=p.gh;if(!g||g.w>0||g.cd>0)return true;if(a==null)a=g.a;else g.to=a;
+  g.cd=CHEER_CD;g.fx=36;g.fa=a;Y4.chN=(Y4.chN||0)+1;
+  const ex=cx+Math.cos(a)*ringR,ey=cy+Math.sin(a)*ringR,zr=CHEER_R*R0;let got=0;
+  for(const o of P){if(o.out||o.lift)continue;const d=Math.hypot(o.x-ex,o.y-ey);if(d>zr+o.r)continue;
+    const dx=cx-o.x,dy=cy-o.y,dd=Math.hypot(dx,dy)||1,f=R0*CHEER_V*stSpd()/Math.sqrt(o.c.mass*(o.big>0?BIG_M:1))*(1-0.5*Math.min(1,d/zr));
+    o.vx+=dx/dd*f;o.vy+=dy/dd*f;o.sq=Math.max(o.sq,0.6);got++;Y4.helped[o.i]=1;
+    for(let k=0;k<6;k++)parts.push({x:o.x-dx/dd*o.r,y:o.y-dy/dd*o.r,vx:dx/dd*3+(Math.random()-.5)*3,vy:dy/dd*3+(Math.random()-.5)*3,life:22,c:'#ffd166',s:4});}
+  if(got)Y4.chHit=(Y4.chHit||0)+1;SND.play('wassho');SND.buzz(30);
+  waves.push({x:ex,y:ey,r:4,max:zr,life:18,c:'#ffd166'});return true;}
+function drawCheer(t){if(!cheerOn())return;const p=P[myI()],g=p.gh;if(!g||g.w>0)return;const x=ctx,fs=Math.max(14,R0*0.06);x.save();x.textAlign='center';x.lineJoin='round';
+  // 押せる所：応援団から 内向きの ＞＞（3秒の 待ちの間は うすい）
+  const ok=g.cd<=0,ca=Math.cos(g.a),sa=Math.sin(g.a);x.globalAlpha=ok?0.95:0.3;x.strokeStyle='#ffd166';x.lineWidth=4;x.lineCap='round';
+  for(let k=0;k<3;k++){const r0=ringR-R0*(0.05+k*0.07)-((t/18)%1)*R0*0.03*(ok?1:0),w=R0*0.04;const bx=cx+ca*r0,by=cy+sa*r0;x.beginPath();x.moveTo(bx+ca*w-sa*w,by+sa*w+ca*w);x.lineTo(bx,by);x.lineTo(bx+ca*w+sa*w,by+sa*w-ca*w);x.stroke();}
+  // 待ちの残り：応援団のまわりの輪
+  if(!ok){x.globalAlpha=0.9;x.strokeStyle='#ffd166';x.lineWidth=3;x.beginPath();x.arc(p.x,p.y,p.r*1.25,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-g.cd/CHEER_CD));x.stroke();}
+  x.globalAlpha=1;x.font=`${Math.max(16,p.r*0.8)}px sans-serif`;x.fillText('📣',p.x+p.r*0.9,p.y-p.r*0.7);
+  if(g.fx>0){const k=g.fx/36,y=p.y-p.r*1.5-(1-k)*16;x.globalAlpha=Math.min(1,k*2);x.font=`900 ${Math.max(18,R0*0.08)}px sans-serif`;x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffd166';const s=L('わっしょい！','Heave-ho!'),hw=x.measureText(s).width/2+4,sx=Math.max(hw,Math.min(W-hw,p.x));x.strokeText(s,sx,y);x.fillText(s,sx,y);}
+  // 使い方（下に1行・せまい画面では2行）
+  if(!CHEER_HINT){x.restore();return;}
+  x.globalAlpha=0.95;const l1=L('📣 外から おうえん！','📣 Cheer from outside!'),l2=L('押したい人の そばの外を タップ → 中へ わっしょい','Tap near someone → push them back in');
+  const fit=(t,f)=>{x.font=`bold ${f}px sans-serif`;while(f>10&&x.measureText(t).width>W-20){f-=1;x.font=`bold ${f}px sans-serif`;}return f;};
+  let ls=[l1+' '+l2];let f2=fit(ls[0],fs);if(f2<14){ls=[l1,l2];f2=Math.min(fit(l1,fs),fit(l2,fs));}x.font=`bold ${f2}px sans-serif`;
+  let ty=Math.min(H-12-(ls.length-1)*f2*1.3,cy+R0+fs*2.2);x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.6)';x.fillStyle='#fff6e6';for(const l of ls){x.strokeText(l,W/2,ty);x.fillText(l,W/2,ty);ty+=f2*1.3;}x.restore();}
 // 大乱闘：「ふつう」で 3回つづけて 1位になれなかったら（3・6・9回め…だけ）🌱よわい を すすめる（2026-12-04 遊んだ人の「なかなか勝てない」から）
 function showTip4(){const box=$('tipBox'),n=REC4.nw||0;box.hidden=true;$('bTipLv').hidden=true;if(!counting()||!n||n%3)return;
   $('tipTxt').textContent=L(`${n}回つづけて 1位を のがした…。🌱よわい で手ごたえを つかむのも手`,`No 1st place in ${n} brawls… Getting the feel on 🌱Easy is a good idea`);box.hidden=false;tipLvBtn('yowai');}
@@ -700,7 +736,7 @@ function drawHud4(){const x=ctx,fs=Math.max(12,Math.min(W,560)*0.034),side=cy-R0
   P.forEach((p,i)=>{const out=Y4.outOrder.includes(i),xx=side?(i<2?(cx-R0)/2:W-(cx-R0)/2):x0+cw*(i+0.5),yb=side?58+fs*1.7+(i%2)*fs*4:yb0;x.globalAlpha=out?0.4:1;
     x.fillStyle=p.team;x.beginPath();x.arc(xx,yb-fs*1.1,fs*0.32,0,7);x.fill();
     txt(p.c.icon+p.c.name.replace('いっすんぼうし','いっすん'),xx,yb,fs,Y4.win===i?'#ffd166':'#fff6e6');
-    const sub=out?'✖':Y4.win===i?'🏆':i===myI()&&!WATCH?L('あなた','You'):'';txt(sub,xx,yb+fs*1.2,fs*0.85,out?'#ff6b6b':'#ffd166');x.globalAlpha=1;});
+    const sub=out?(i===myI()&&!WATCH&&P[i].gh?'📣':'✖'):Y4.win===i?'🏆':i===myI()&&!WATCH?L('あなた','You'):'';txt(sub,xx,yb+fs*1.2,fs*0.85,out?'#ff6b6b':'#ffd166');x.globalAlpha=1;});
   x.restore();}
 function mkPlayer(i){const c=(MODE==='net'&&NETC)?NETC[i]:(MODE==='story'&&EP&&i===1)?{...CH[EP.base],shape:EP.shape,name:EP.name,icon:EP.icon,col:EP.col,prop:EP.prop}:CH[PK[i]],a=i?0:Math.PI;
   return{i,c,k:(MODE==='story'&&EP&&i===1)?EP.shape:undefined,x:cx+Math.cos(a)*R0*0.45,y:cy,vx:0,vy:0,r:Math.max(24,R0*0.13)*c.r,ang:Math.random()*Math.PI*2,spLock:120,spin:(i?-1:1)*c.spin,
@@ -759,6 +795,7 @@ const SND=(()=>{let ac=null,master,sfxG,bgmG,nb,on=true,next=0,stp=0,phrase=null
     pon(){const t=now();tone('sine',520,180,t,0.004,0.18,0.4);tone('square',900,null,t+0.02,0.002,0.08,0.1);noise(t,0.12,0.25,'lowpass',900);},
     kozuchi(){const t=now();[784,988,1175,1568].forEach((x,k)=>bell(x,t+k*0.06,0.18,sfxG));tone('sine',200,600,t,0.01,0.4,0.15);},
     utchari(){const t=now();noise(t,0.35,0.4,'bandpass',500,1.2,2400);taiko(t+0.05,0.8,sfxG);taiko(t+0.3,0.7,sfxG);[523,659,784,1047].forEach((x,k)=>pluck(x,t+0.3+k*0.06,0.3,0.4,sfxG));},
+    wassho(){const t=now();taiko(t,0.55,sfxG);ka(t+0.12,0.3,sfxG);tone('sine',520,780,t,0.004,0.16,0.16);},   // 📣 外からの応援「わっしょい」
     out(){const t=now();tone('triangle',760,140,t,0.01,0.55,0.28);},
     pita(){const t=now();tone('sine',1760,null,t,0.002,0.2,0.3);tone('sine',2637,null,t+0.012,0.002,0.14,0.14);},   // ピタッ：高い「ピン」
     pita2(){fx.pita();},   // あいての ピタッ（ふるえない）
@@ -1032,7 +1069,7 @@ function drawSpBtn(t){const b=spBtn();if(!b||state==='menu'||state==='over')retu
   ctx.font=`bold ${Math.round(b.r*0.3)}px sans-serif`;ctx.fillStyle='#fff';ctx.fillText(p.spUsed?L('つかった','Used'):L('必殺技','Special'),b.x,b.y+b.r*0.5);ctx.textBaseline='alphabetic';ctx.restore();}
 function inSpBtn(e){const b=spBtn();if(!b)return false;const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*W/rc.width,y=(e.clientY-rc.top)*H/rc.height;return Math.hypot(x-b.x,y-b.y)<b.r+14;}
 // 押した長さで分ける：押した瞬間ではなく、離したとき（短い）か 0.4秒たったとき（長い）に決める
-function down(i){if(state!=='play'||!P||UT)return;if(CL){if(i===CL.d||(i===CL.a&&!CL.solo))clashTap(i);return;}const p=P[i];if(p.held<0)p.held=0;}
+function down(i){if(state!=='play'||!P||UT)return;if(i===myI()&&cheerOn()){cheer(null);return;}if(CL){if(i===CL.d||(i===CL.a&&!CL.solo))clashTap(i);return;}const p=P[i];if(p.held<0)p.held=0;}
 function up(i){if(!P)return;const p=P[i];if((p.held>=0&&p.held<HOLD)||p.held===-3)tap(i);p.held=-1;}
 const KEY0=['a','s','f',' '];
 addEventListener('keydown',e=>{if(e.repeat||PAUSE)return;const k=e.key.toLowerCase(),j=k==='q'?0:k==='e'?1:-1;if(j<0)return;const sk=(P&&P[myI()]&&P[myI()].sks||[])[j];if(!SKS[sk])return;
@@ -1044,6 +1081,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();
   if(KEY0.includes(k)){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'u'});else up(0);}});
 const ptr={};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(PAUSE){setPause(false);return;}if(STP){stampTap(e);return;}
+  if(!(INTRO>0)&&cheerOn()){const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*W/rc.width,y=(e.clientY-rc.top)*H/rc.height;cheer(Math.atan2(y-cy,x-cx));return;}   // 📣 タップした所の外から 応援
   if(!CL&&!UT&&state==='play'&&!WATCH){const k=inSkBtn(e);if(k){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'skl',k});else useSkill(0,k);return;}}
   if(NET&&NET.role==='guest'&&MODE==='net'){if(INTRO>30){netSend({t:'sk'});return;}if(!CL&&state==='play'&&inSpBtn(e)){if(spReady()){netSend({t:'sp'});SND.buzz(40);}return;}ptr[e.pointerId]=1;netSend({t:'d'});return;}
   if(INTRO>30){INTRO=30;return;}if(WATCH)return;
@@ -1160,6 +1198,7 @@ function step(dt){
       if(p.hitT>0)p.hitT-=dt;const eg=STG[stage].edge;if(eg){const dx=p.x-cx,dy=p.y-cy,d=Math.hypot(dx,dy);   // 雪だまり：土俵ぎわで、外へ向かう速さだけ弱める（自分からすべって出にくい）
         if(d>ringR*0.75&&d>0&&!(p.hitT>0)){const vr=(p.vx*dx+p.vy*dy)/d;if(vr>0){const k=vr*(1-Math.pow(eg,dt));p.vx-=dx/d*k;p.vy-=dy/d*k;}}}
     }
+    if(Y4ON())cheerStep(dt);   // 📣 出たあとは 外から応援
     // ぶつかり：重さで弾み方が変わる。ふんばり中はとても重い。かなぼう中は相手を強く飛ばす
     if(Y4ON()){for(let ii=0;ii<P.length;ii++)for(let jj=ii+1;jj<P.length;jj++)if(!P[ii].out&&!P[jj].out)collide(P[ii],P[jj]);}else collide(P[0],P[1]);   // 4人：ぶつかりは 総当たり
     if(!Y4ON())for(const p of P){if(p.clCool>0)p.clCool-=dt;if(CL||UT||p.out||p.lift||!(p.hitT>0)||p.clCool>0||P[1-p.i].out)continue;if(!PRACTICE&&!(KORA[p.i]>0&&score[1-p.i]===WIN-1))continue;   // 土俵ぎわは、あいてがリーチのときだけ・1試合1回（2026-11-08 だいさん）
@@ -1426,7 +1465,7 @@ function draw(t){
   for(const w of waves){const k=1-w.life/24;ctx.globalAlpha=w.life/24;ctx.strokeStyle=w.c||'#fff6c0';ctx.lineWidth=6;ctx.beginPath();ctx.arc(w.x,w.y,w.r+(w.max-w.r)*k,0,7);ctx.stroke();
     ctx.lineWidth=3;ctx.beginPath();ctx.arc(w.x,w.y,w.r+(w.max-w.r)*k*0.7,0,7);ctx.stroke();}ctx.globalAlpha=1;
   for(const q of parts){ctx.globalAlpha=Math.max(0,q.life/30);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.s,0,7);ctx.fill();}ctx.globalAlpha=1;
-  if(P)drawGuide(t);for(const p of P)if(!p.z)drawPoyo(p,t);for(const p of P)if(p.z)drawPoyo(p,t);pxDraw(t);
+  if(P)drawGuide(t);for(const p of P)if(!p.z){if(p.gh&&p.gh.w<=0)ctx.globalAlpha=0.8;drawPoyo(p,t);ctx.globalAlpha=1;}drawCheer(t);for(const p of P)if(p.z)drawPoyo(p,t);pxDraw(t);
   if(P)for(const p of P){if(p.tame>0&&!p.out&&state==='play'){const bl=0.55+0.45*Math.sin(t/70),n=6;ctx.save();ctx.globalAlpha=bl;ctx.font=`${Math.max(11,p.r*0.32)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";   // ため中：体のまわりに 力こぶの輪（黄色・点滅）
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(p.x,p.y,p.r*1.32,0,7);ctx.stroke();ctx.setLineDash([]);
     for(let k=0;k<n;k++){const a=k/n*Math.PI*2+t/600;ctx.fillText('💪',p.x+Math.cos(a)*p.r*1.32,p.y+Math.sin(a)*p.r*1.32);}ctx.textBaseline='alphabetic';ctx.restore();}}
@@ -1532,7 +1571,7 @@ function drawPoyo(p,t){
   // 顔
   const ox=Math.cos(p.ang)*p.r*0.25,oy=Math.sin(p.ang)*p.r*0.25;
   ctx.fillStyle='#222';ctx.strokeStyle='#222';
-  if(p.out||p.face>0){ctx.lineWidth=2.5;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-4,ey-4);ctx.lineTo(ex+4,ey+4);ctx.moveTo(ex+4,ey-4);ctx.lineTo(ex-4,ey+4);ctx.stroke();}p.face=Math.max(0,p.face-1);}
+  if((p.out&&!(p.gh&&p.gh.w<=0))||p.face>0){ctx.lineWidth=2.5;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-4,ey-4);ctx.lineTo(ex+4,ey+4);ctx.moveTo(ex+4,ey-4);ctx.lineTo(ex-4,ey+4);ctx.stroke();}p.face=Math.max(0,p.face-1);}
   else if(p.sleep){ctx.lineWidth=2.5;for(const s of[-1,1]){ctx.beginPath();ctx.arc(ox+s*p.r*0.28,oy-p.r*0.16,p.r*0.1,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
   else if(p.fun>0){ctx.lineWidth=3;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-5,ey);ctx.lineTo(ex+5,ey);ctx.stroke();}}
   else for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(ox+s*p.r*0.28,oy-p.r*0.12,p.r*0.09,p.r*0.13,0,0,7);ctx.fill();}
@@ -1599,7 +1638,7 @@ function showRec(){const W_=L('勝','W'),L_=L('敗','L'),rows=Object.keys(CH).ma
     <tr><td>${L('押し出した回数','Push-outs')}</td><td colspan="2">${REC.osh}</td></tr><tr><td>${L('うっちゃり（こらえて逆転）','Utchari (edge reversals)')}</td><td colspan="2">${REC.kor}</td></tr><tr><td>${L('ピタッ（真芯）','Bullseyes')}</td><td colspan="2">${REC.pita||0}</td></tr></table>
     <div class="lab">${L('あなたが使ったキャラ','Characters you used')}</div><table class="rec">${rows}</table>
     <div class="lab">${L('🎪 4人の大乱闘','🎪 4-Way Brawl')}</div><table class="rec"><tr><td>${L('やった回数','Played')}</td><td colspan="2">${REC4.m}</td></tr><tr><td>${L('1位','1st')}</td><td colspan="2">${REC4.w}${REC4.m?'（'+Math.round(REC4.w/REC4.m*100)+'%）':''}</td></tr>
-    <tr><td>${L('2位・3位・4位','2nd · 3rd · 4th')}</td><td colspan="2">${REC4.rk[1]||0} · ${REC4.rk[2]||0} · ${REC4.rk[3]||0}</td></tr><tr><td>${L('さいこう連続1位','Best win streak')}</td><td colspan="2">${REC4.best}</td></tr></table>`;}
+    <tr><td>${L('2位・3位・4位','2nd · 3rd · 4th')}</td><td colspan="2">${REC4.rk[1]||0} · ${REC4.rk[2]||0} · ${REC4.rk[3]||0}</td></tr><tr><td>${L('さいこう連続1位','Best win streak')}</td><td colspan="2">${REC4.best}</td></tr><tr><td>${L('⭐ 応援した人が 1位','⭐ Cheered player won')}</td><td colspan="2">${REC4.ch||0}</td></tr></table>`;}
 function showDesc(c,s){const d=document.getElementById('desc');
   if(c){const v=CH[c];d.innerHTML=L(`${v.icon}<b>${v.name}</b>：${v.desc}<br>必殺技「${v.sp}」…${v.spDesc}`,`${v.icon}<b>${v.name}</b>: ${v.desc}<br>Special “${v.sp}” … ${v.spDesc}`);}
   else if(s){const v=s==='omakase'?OMAKASE:(STG[s]||LVS[s]||SKD[s]);if(!v)return;d.innerHTML=`${v.icon}<b>${v.name}</b>${L('：',': ')}${v.desc}`;}}
