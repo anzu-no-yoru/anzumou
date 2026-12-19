@@ -90,6 +90,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
   <div class="box">
     <h1>あんずもう <span style="font-size:15px">夜の土俵</span></h1>
     <p class="tag">ねむる犬あんずが見る、むかしばなしの夢の相撲</p>
+    <button id="bDog" class="ghost" style="margin:2px 0 4px;font-size:13px;padding:5px 12px"></button>
     <canvas id="vsCv" class="vs" aria-label="キャラと土俵をえらぶ"></canvas>
     <div class="vstxt" id="vsTxt"></div>
     <p id="banLine" style="margin:2px 0 2px;font-weight:700"></p>
@@ -494,6 +495,10 @@ function jst(){return ymd(new Date(Date.now()+9*3600e3));}
 const stOpen=e=>ALL||e.d<=jst();
 let CLEAR={};try{CLEAR=JSON.parse(localStorage.getItem('anzumou_story')||'{}');}catch(e){}
 for(const k in CH)CH[k].key=k;
+// 🐶 わんこの名前：自分の わんこの名前で おすもう。?n=もも か、タイトルのボタンで。文字・数字・ー・ だけ 8文字まで（記号は落とす＝画面に そのまま出しても安全）
+function dogClean(v){return String(v||'').normalize('NFKC').replace(/<[^>]*>/g,'').replace(/[^\p{L}\p{N}ー・]/gu,'').slice(0,8);}
+let MYDOG='';try{const q=new URLSearchParams(location.search).get('n');MYDOG=dogClean(q!==null?q:localStorage.getItem('anzumou_dog'));if(q!==null)localStorage.setItem('anzumou_dog',MYDOG);}catch(e){}
+if(MYDOG)CH.anzu.name=MYDOG;
 const BASE6=Object.keys(CH),BASE5=BASE6.filter(k=>k!=='kintaro');   // BASE5＝もとの5人（きょうの取組・週の取組は この5人から＝世界共通の表を 変えない）。BASE6＝きんたろう入り（おまかせ・大乱闘・ホームの絵）
 function addNakama(){for(const e of STORY)if(CLEAR[e.k]&&!CH['s_'+e.k]){const b=CH[e.base];
   CH['s_'+e.k]={...b,key:e.base,sid:e.k,shape:e.shape,name:e.name,icon:e.icon,col:e.col,prop:e.prop,story:e.t,desc:L(`「${e.t}」で勝って なかまに。強さと必殺技は ${b.name} と同じ`,`Joined you after “${e.t}”. Same strength and Special as ${b.name}`)};}}
@@ -1282,7 +1287,8 @@ function shareText(){if(Y4ON())return shareText4();const d=new Date(),me=myI();
     `🐩 Anzumou ${d.getMonth()+1}/${d.getDate()}  🔴${chOf(0).name} ${score[0]}−${score[1]} 🔵${chOf(1).name}`+(cpu?` (Level ${LVS[MLV||LV].name})`:'')+` Bullseye ×${pita[me]}`);
   if(MODE==='daily'&&DAILY.r)s+=L(`\n📅 きょうの取組 ${DAILY.r==='勝ち'?'✅':'✖'} ${DAILY.r}（${DAILY.run}日つづけて）`,`\n📅 Today's Bout ${DAILY.r==='勝ち'?'✅':'✖'} ${wl(DAILY.r)} (${DAILY.run}-day streak)`);
   if(MODE==='story'&&EP)s+=lastW===0?L(`\n📜「${EP.t}」クリア！`,`\n📜 “${EP.t}” cleared!`):L(`\n📜「${EP.t}」は また こんど…`,`\n📜 “${EP.t}” — maybe next time…`);
-  return s+L(`\n🎌 番付 ${BAN[banOf(REC.pt||0)][0]}\n${SHARE_URL}?ref=share`,`\n🎌 Rank ${BAN[banOf(REC.pt||0)][0]}\n${SHARE_URL}?ref=share`);}
+  const dq=MYDOG?'&n='+encodeURIComponent(MYDOG):'',dl=MYDOG?L(`\n🐶 ${MYDOG} で あそべます。あなたの わんこの名前にも かえられます`,`\n🐶 Play as ${MYDOG} — or put in your own dog’s name`):L('\n🐶 あなたの わんこの名前でも あそべます','\n🐶 You can play with your own dog’s name');
+  return s+L(`\n🎌 番付 ${BAN[banOf(REC.pt||0)][0]}`,`\n🎌 Rank ${BAN[banOf(REC.pt||0)][0]}`)+dl+`\n${SHARE_URL}?ref=share${dq}`;}
 async function sendText(t){   // 'share'＝送った／'abort'＝やめた／true・false＝コピーできたか
   if(navigator.share){try{await navigator.share({text:t});return 'share';}catch(e){if(e&&e.name==='AbortError')return 'abort';}}
   let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
@@ -1888,6 +1894,10 @@ $('bLang').textContent=EN?'🌐 日本語にする':'🌐 English';$('bLang').on
 let INST=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;$('bInstall').hidden=false;});
 // 💬 公式LINE（2026-11-25 だいさん「試してみる」）。友だち追加の URL が入ったら日本語のときだけ出す（LINE の中身は日本語だけ）。おしらせは たまに＝無料は 月200通を「送った回数×友だちの数」で数えるため
 const LINE_URL='https:'+'/'+'/anzumou-line.anzu-no-yoru.workers.dev/auth/line?ref=game';   // あんずもう（@646hzwor）の友だち追加。LINE Harness（Claude/LineHarness）を通すと「ゲームから来た」と数えられる（2026-11-26）。じかに追加なら line.me/R/ti/p/@646hzwor
+{const b=$('bDog'),lab=()=>{b.textContent=MYDOG?L('🐶 '+MYDOG+' が 土俵に上がります（名前をかえる）','🐶 '+MYDOG+' steps into the ring (change name)'):L('🐶 うちの子の名前で あそぶ','🐶 Play with your dog’s name');};lab();
+  b.onclick=()=>{const v=prompt(L('わんこの名前（8文字まで・空にすると あんず に もどります）','Your dog’s name (up to 8 letters. Leave empty to go back to Anzu)'),MYDOG);if(v===null)return;
+    MYDOG=dogClean(v);try{localStorage.setItem('anzumou_dog',MYDOG);}catch(e){}gcEv(MYDOG?'dogname':'dogname-off');
+    try{const q=new URLSearchParams(location.search);q.delete('n');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:''));}catch(e){location.reload();}};}
 if(LINE_URL&&!EN){$('bLine').hidden=false;$('bLine').onclick=()=>{gcEv('line');open(LINE_URL,'_blank');};}
 $('bInstall').onclick=async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice;}catch(e){}INST=null;$('bInstall').hidden=true;};
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&location.protocol==='https:'&&!window.claude)$('iosHint').hidden=false;
