@@ -110,6 +110,31 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <p id="keyHint"><b>ちょん</b>＝突進　<b>下の丸ボタン</b>か<b>長押し</b>＝必殺技（キーボードは <kbd>スペース</kbd>）</p>
   </div>
 </div>
+<div class="panel" id="dogP" hidden>
+  <div class="box">
+    <h2 style="margin:0 0 4px" id="dogH"></h2>
+    <canvas id="dogCv" style="width:100%;height:130px;display:block;border-radius:14px;background:rgba(128,112,95,.12)"></canvas>
+    <input id="dogName" maxlength="16" autocomplete="off" style="font-size:20px;width:100%;text-align:center;padding:9px;margin:8px 0 2px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;user-select:text;-webkit-user-select:text">
+    <p id="dogMsg" style="min-height:1.4em;margin:2px 0"></p>
+    <div class="lab" id="dogL1"></div><div class="row" id="dogC"></div>
+    <div class="lab" id="dogL2"></div><div class="row" id="dogE"></div>
+    <button id="dogOk" class="go" style="width:100%;margin:8px 0 4px"></button>
+    <button id="dogSend" class="go b2" style="width:100%;margin:4px 0"></button>
+    <div class="row2"><button id="dogSee" class="ghost"></button><button id="dogClose" class="ghost"></button></div>
+  </div>
+</div>
+<div class="panel" id="hataP" hidden>
+  <div class="box" style="background:#f6ecd6;color:#33241a;border:3px double #8a6a42">
+    <h2 id="hataH" style="margin:2px 0 6px;font:900 40px/1.2 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em"></h2>
+    <canvas id="hataCv" style="width:100%;height:170px;display:block;border-radius:12px"></canvas>
+    <p id="hataT" style="color:#33241a;font-size:18px;font-weight:700;line-height:1.5;margin:10px 0 4px;text-wrap:balance"></p>
+    <p id="hataS" style="color:#6a5238;margin:2px 0 6px"></p>
+    <button id="hataGo" class="go big"></button>
+    <button id="hataMy" class="ghost" style="width:100%;margin:4px 0;color:#33241a;border-color:#b89a6c"></button>
+    <p id="hataN" style="color:#6a5238"></p>
+    <button id="hataClose" class="ghost" style="font-size:13px;padding:6px 12px;color:#6a5238;border-color:#cdb48c"></button>
+  </div>
+</div>
 <div class="panel" id="moreP" hidden>
   <div class="box">
     <h2 style="margin:0 0 4px" id="moreH">☰ もっと</h2>
@@ -246,6 +271,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
       <li><b>たいせん</b>…コンピューターと3点先取。コンピューターの<b>つよさ</b>は「えらぶ」画面で 🌱よわい・🍙ふつう・🔥つよい から選べる。あいてのキャラは 🎲おまかせ（毎試合かわる）にもできる。</li>
       <li>試合は、ねむる あんずが見る <b>むかしばなしの土俵の夢</b>。始まりの夢の入口はタップでとばせる。</li>
       <li><b>🎪 4人の大乱闘</b>…あなた＋コンピューター3人で 1番だけ。<b>最後に 土俵に のこった1人が勝ち</b>（時間切れは 真ん中に近い人）。だれを押すかは 矢印しだい。あなたは 手前（▼）。「こらえろ！」「うっちゃり」は なし、左右の技は使える（よける・はたきは ねらった相手に）。🏅きろく に 何回やって 何回1位かが 残る（番付の点には 入らない）。</li>
+      <li class="howHata" hidden><b>📜 果たし状</b>…名前・毛の色・耳をえらんで <b>うちの子</b>をつくり、友だちに リンクを送る。ひらくと すぐ 勝負（相手は コンピューターが うごかす・つよさ ふつう）。</li>
       <li><b>🌐 ネットたいせん</b>…「合言葉をつくる」→ 出てきた<b>リンクを送る</b>。友だちは リンクを タップするだけで入れる。とちゅうで切れても 25秒までは つなぎ直して 続きから。</li>
       <li><b>れんしゅう</b>（「☰ もっと」の中）…相手は動かない。必殺技は2.5秒でまた使える。土俵は小さくならない。</li>
       <li><b>見る</b>（「☰ もっと」の中）…コンピューター同士の対戦をながめる。</li>
@@ -290,6 +316,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <div class="tip" id="tipBox" hidden><b>🐩</b><div><span id="tipTxt"></span><br><button id="bTipLv" class="ghost" hidden style="font-size:13px;padding:6px 10px;margin:4px 0 0"></button></div></div>
     <p style="font-style:italic;color:var(--sub)" id="dreamLine">…という、あんずの夢でした 🐩💤</p>
     <div><button id="bRe" class="go">もう一番</button><button class="ghost" id="bMenu">メニューへ</button></div>
+    <button id="bHata" class="go b2" hidden style="width:100%;margin:6px 0 4px"></button><p id="hataMsg" style="margin:0"></p>
     <div id="rpBox" hidden><canvas id="rpCv" aria-label="決まり手のリプレイ"></canvas></div>
     <img id="cardImg" class="card" alt="結果の画像">
     <p id="cardHint">画像を長押しすると保存できます（インスタに投稿するときに）</p>
@@ -349,6 +376,7 @@ const HOW_EN=EN?`<h2>📖 How to Play</h2>
 <li><b>📅 Today's Bout</b> … one shared bout per day, the same for everyone. Monday to Sunday is one set (Mo✅ Tu✖ We● …). <b>Win all 7 days for “🌙 Seven Nights of Dreams”</b> and a golden result image.</li>
 <li><b>📜 Stories</b> … Japanese folktales. Beat a tale's character and they join you as a friend.</li>
 <li><b>🎪 4-Way Brawl</b> … you + 3 computers, one bout. <b>The last one left in the ring wins</b> (on time-out, whoever is nearest the center). Who you hit depends on your arrow; you start at the front (▼). No edge stand or utchari; side moves work (Sidestep and Slap use the one you are aiming at). 🏅 Records keep how many brawls you played and won (they do not count toward your rank).</li>
+<li class="howHata" hidden><b>📜 Challenge</b> … make <b>your dog</b> (name, coat, ears) and send a link. Your friend fights it right away (the computer plays your dog on Normal).</li>
 <li><b>🌐 Online Battle</b> … create a code, send the link, and your friend joins with one tap.</li>
 <li><b>Practice</b> (under More) … the opponent stands still; Specials recharge in 2.5 s. <b>Watch</b> … computer vs computer.</li></ul>
 <h3>Tips</h3>
@@ -504,7 +532,19 @@ for(const k in CH)CH[k].key=k;
 // 🐶 わんこの名前：自分の わんこの名前で おすもう。?n=もも か、タイトルのボタンで。文字・数字・ー・ だけ 8文字まで（記号は落とす＝画面に そのまま出しても安全）
 function dogClean(v){return String(v||'').normalize('NFKC').replace(/<[^>]*>/g,'').replace(/[^\p{L}\p{N}ー・]/gu,'').slice(0,8);}
 let MYDOG='';try{const q=new URLSearchParams(location.search).get('n');MYDOG=dogClean(q!==null?q:localStorage.getItem('anzumou_dog'));if(q!==null)localStorage.setItem('anzumou_dog',MYDOG);}catch(e){}
-if(MYDOG)CH.anzu.name=MYDOG;
+// うちの子の見た目（毛の色・耳）と 📜果たし状。強さは あんずのまま変えない
+const ANZU0={...CH.anzu};   // 夢の入口で ねむるのは いつも本物の あんず
+const FUR=[['あんず色','Apricot','#e8b483','#c98a58'],['しろ','White','#f7f3ea','#d9cfbd'],['クリーム','Cream','#f1dcb4','#d6b57e'],['ちゃ','Brown','#c98545','#9c5c28'],['チョコ','Choco','#7a4a30','#54301f',1],['くろ','Black','#4a464c','#2a272c',1],['グレー','Gray','#a9adb3','#7b8089'],['しろくろ','White & black','#f7f3ea','#3a373c']];
+const HA_FROM='2027-01-09',haOpen=()=>ALL||jst()>=HA_FROM;   // ひらく日（日本時間）。それまでは 名前だけの前の形のまま（?all で出す）
+let LOOK={c:0,e:0};
+function lookFix(c,e){c=Math.floor(+c)||0;return{c:c>=0&&c<FUR.length?c:0,e:+e===1?1:0};}
+if(haOpen())try{const v=(localStorage.getItem('anzumou_look')||'').split(',');LOOK=lookFix(v[0],v[1]);}catch(e){}
+function dogC(name,k){const f=FUR[k.c];return{...ANZU0,name:name||ANZU0.name,icon:'🐶',col:f[2],earCol:f[3],dark:!!f[4],ear:k.e};}
+function dogApply(){if(!haOpen()){if(MYDOG)CH.anzu.name=MYDOG;return;}Object.assign(CH.anzu,MYDOG?dogC(MYDOG,LOOK):{...ANZU0,earCol:undefined,dark:false,ear:0});}
+dogApply();
+let HATA=null;   // とどいた果たし状 {name,k:{c,e},c:キャラ,stg}
+function hataOf(name,k){let h=2166136261;for(const ch of name){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}
+  return{name,k,c:{...dogC(name,k),hata:true},stg:STG5[(h>>>0)%STG5.length]};}   // 土俵は名前で決まる（同じ子は いつも同じ土俵）
 for(const k in CH)if(CH[k].from&&!ALL&&CH[k].from>jst())delete CH[k];   // まだ来ていない力士（from の日まで 出さない・?all で全部）
 document.querySelectorAll('tr[data-ch]').forEach(r=>{if(!CH[r.dataset.ch])r.remove();});   // あそびかたの表も 来てから
 const BASE6=Object.keys(CH),BASE5=BASE6.filter(k=>k!=='kintaro'&&k!=='orochi');   // BASE5＝もとの5人（きょうの取組・週の取組は この5人から＝世界共通の表を 変えない）。BASE6＝きんたろう入り（おまかせ・大乱闘・ホームの絵）
@@ -682,7 +722,7 @@ function matchEnd4(){state='over';if(SIM)return;const me=myI(),rk=Y4.rank.indexO
     const chW=w!==me&&Y4.chHit>0&&!!Y4.helped[w];if(chW)REC4.ch=(REC4.ch||0)+1;if(chW)rec4Save();
     rl.textContent=L(`🎪 あなたは ${ORD(rk)}　大乱闘 ${REC4.m}回・1位 ${REC4.w}回`,`🎪 You placed ${ORD(rk)} · Brawls ${REC4.m} · 1st ×${REC4.w}`)+(REC4.st>=2?L(`・いま${REC4.st}連続1位！`,` · ${REC4.st} wins in a row!`):'')+(Y4.chN?L(`・📣わっしょい ${Y4.chN}回`,` · 📣 Cheers ×${Y4.chN}`):'')+(chW?L('・⭐ 応援した '+P[w].c.name+' が 1位！',' · ⭐ '+P[w].c.name+', who you cheered, won!'):'');diaryAdd4(rk);}
   try{const u=makeCard4();$('cardImg').src=u;$('aSave').href=u;}catch(e){console.warn(e);}
-  lastRP=null;$('rpBox').hidden=true;vidReset();$('bVid').hidden=true;if(OU()){$('tipBox').hidden=true;$('bTipLv').hidden=true;}else showTip4();$('bShare').hidden=WATCH;$('bShare').textContent=L('結果を送る','Share result');
+  lastRP=null;$('rpBox').hidden=true;vidReset();$('bVid').hidden=true;if(OU()){$('tipBox').hidden=true;$('bTipLv').hidden=true;}else showTip4();$('bShare').hidden=WATCH;$('bShare').textContent=L('結果を送る','Share result');hataEnd();
   $('dreamLine').textContent=dreamTxt();STP=null;$('over').hidden=false;}   // 大乱闘は スタンプなしで すぐ結果の画面
 // ===== 📣 外から応援「わっしょい」（2026-12-05 だいさん「負けた後、外から応援か、押し出されそうなキャラを中に押せる応援システム」）=====
 // 大乱闘で あなたが出たら、土俵の外を まわる応援団になる。タップした所（キーなら いまいる所）の外から 内へ ひと押し。
@@ -774,14 +814,14 @@ function drawHud4(){const x=ctx,fs=Math.max(12,Math.min(W,560)*0.034),side=cy-R0
     txt(p.c.icon+p.c.name.replace('いっすんぼうし','いっすん'),xx,yb,fs,Y4.win===i?'#ffd166':'#fff6e6');
     const sub=out?(i===myI()&&!WATCH&&P[i].gh?'📣':'✖'):Y4.win===i?'🏆':OU()&&i===OUEN.tg?'🎯':i===myI()&&!WATCH?L('あなた','You'):'';txt(sub,xx,yb+fs*1.2,fs*0.85,out?'#ff6b6b':'#ffd166');x.globalAlpha=1;});
   x.restore();}
-function mkPlayer(i){const c=(MODE==='net'&&NETC)?NETC[i]:(MODE==='story'&&EP&&i===1)?{...CH[EP.base],shape:EP.shape,name:EP.name,icon:EP.icon,col:EP.col,prop:EP.prop}:CH[PK[i]],a=i?0:Math.PI;
+function mkPlayer(i){const c=(MODE==='net'&&NETC)?NETC[i]:(MODE==='story'&&EP&&i===1)?{...CH[EP.base],shape:EP.shape,name:EP.name,icon:EP.icon,col:EP.col,prop:EP.prop}:(MODE==='hata'&&HATA&&i===1)?HATA.c:CH[PK[i]],a=i?0:Math.PI;
   return{i,c,k:(MODE==='story'&&EP&&i===1)?EP.shape:undefined,x:cx+Math.cos(a)*R0*0.45,y:cy,vx:0,vy:0,r:Math.max(24,R0*0.13)*c.r,ang:Math.random()*Math.PI*2,spLock:120,spin:(i?-1:1)*c.spin,
     cd:0,sq:0,out:false,face:0,team:i?css('--p2')||'#4d9de0':css('--p1')||'#ff6b6b',
     held:-1,stam:1,r0:Math.max(24,R0*0.13)*c.r,big:0,curve:0,clCool:0,spUsed:false,fun:0,twice:0,kana:0,cpuWait:Math.random()*40,cpuHold:0,spWarn:0,pitaT:0,sks:skOf(i),skN:{stop:SK_N,rev:SK_N,dodge:SK_N,hataki:SK_N,tame:SK_N},skT:0,skE:'',stopT:0,tame:0,grab:0,thr:null,lift:0,z:0,rot:0,sp2:(!SIM&&WX.on&&WX.moon)?1:0,spMoon:0};}
 function newRound(){if(Y4ON())return newRound4();waves=[];CL=null;UT=null;utRound=-1;if(stageSel==='omakase'&&!SIM){const ks=stgKeys().filter(k=>k!==stage);stage=ks[Math.floor(Math.random()*ks.length)];}else if(stageSel!=='omakase')stage=stageSel;if(FSTG)stage=FSTG;
   P=[mkPlayer(0),mkPlayer(1)];ringR=R0;roundT=0;fldInit();state='ready';SND.play('hakke');RPB=[];rpAcc=0;WIND_A=Math.random()*Math.PI*2;banner={k:'hk',life:60};banner.t=bnTxt(banner);freeze=SIM?1:60;parts=[];}
 function newMatch(c,w=false,pr=false){if(MODE==='free'&&oppSel==='random'&&!/[?&]watch/.test(location.search)){const ks=BASE6;pick[1]=ks[Math.floor(Math.random()*ks.length)];}
-  PK=[...pick];if(!FSTG||MODE!=='free')FPK=null;if(FPK)PK=[...FPK];if(MODE==='story'){PK[0]='anzu';PK[1]=EP.base;}else if(MODE==='daily'){PK[1]=dailyCfg().opp;}   // えらんだキャラ（pick）は そのまま残す
+  PK=[...pick];if(!FSTG||MODE!=='free')FPK=null;if(FPK)PK=[...FPK];if(MODE==='story'){PK[0]='anzu';PK[1]=EP.base;}else if(MODE==='daily'){PK[1]=dailyCfg().opp;}else if(MODE==='hata')PK=['anzu','anzu'];   // えらんだキャラ（pick）は そのまま残す
   INTRO0=(MODE!=='net'&&AGAIN)?60:150;INTRO=(SIM||w||pr)?0:INTRO0;AGAIN=false;pita=[0,0];ST=mkST();   // 夢の入口は れんしゅう・見る では出さない。もう一番は短く（2026-11-09 Fable のレビューで）
   cpu=c;WATCH=w;PRACTICE=pr;
   WX=((MODE==='free'||MODE==='daily')&&c&&!w&&!pr&&!SIM)?{...wxToday(),on:true}:{w:'hare',moon:false,on:false};DEEP=(MODE!=='net'&&c&&!w&&!pr)?(REC.st>=3?2:(REC.lst||0)>=1?1:0):0;WEEK7=false;lastRP=null;RPM=null;utMe=0;   // 夢の天気・夢の深さ（2026-11-10）
@@ -1119,9 +1159,9 @@ function inSpBtn(e){const b=spBtn();if(!b)return false;const rc=cv.getBoundingCl
 function down(i){if(state!=='play'||!P||UT)return;if(i===myI()&&cheerOn()){cheer(null);return;}if(CL){if(i===CL.d||(i===CL.a&&!CL.solo))clashTap(i);return;}const p=P[i];if(p.held<0)p.held=0;}
 function up(i){if(!P)return;const p=P[i];if((p.held>=0&&p.held<HOLD)||p.held===-3)tap(i);p.held=-1;}
 const KEY0=['a','s','f',' '];
-addEventListener('keydown',e=>{if(e.repeat||PAUSE)return;const k=e.key.toLowerCase(),j=k==='q'?0:k==='e'?1:-1;if(j<0)return;const sk=(P&&P[myI()]&&P[myI()].sks||[])[j];if(!SKS[sk])return;
+addEventListener('keydown',e=>{if((e.target&&e.target.tagName==='INPUT')||e.repeat||PAUSE)return;const k=e.key.toLowerCase(),j=k==='q'?0:k==='e'?1:-1;if(j<0)return;const sk=(P&&P[myI()]&&P[myI()].sks||[])[j];if(!SKS[sk])return;
   if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'skl',k:sk});else useSkill(0,sk);});   // Q＝左・E＝右   // 2人で1台はやめた（2026-11-08 だいさん「ネット対戦かコンピューター対戦になる」）
-addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if((e.target&&e.target.tagName==='INPUT')||e.repeat)return;const k=e.key.toLowerCase();
   if((k==='p'||k==='escape')&&!bPause.hidden){e.preventDefault();setPause(!PAUSE);return;}if(PAUSE)return;
   if(KEY0.includes(k)){e.preventDefault();if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'d'});else down(0);}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();
@@ -1168,7 +1208,7 @@ function cpuThink(i,dt){
       if(!blk&&diff(toOp)<0.22&&dOp<R0*0.75&&dC<ringR*0.95&&!op.lift&&!(op.fun>0)&&(Math.hypot(bx-cx,by-cy)>ringR||roundT>14)&&spOk()){spGo(i);return;}}
     else if(me.c.key==='orochi'){const reach=me.r*1.42+NECK_L*R0+op.r*0.6,f=fricNow(),Lt=NECK_V*stSpd()*f/(1-f)*R0/Math.sqrt(op.c.mass),bx=op.x+Math.cos(toOp)*Lt,by=op.y+Math.sin(toOp)*Lt;   // のびる首：まっすぐ とどく所に いて、押した先が 土俵の外になりそうなとき
       if(!blk&&diff(toOp)<0.12&&dOp<reach&&dOp>me.r+op.r+R0*0.04&&!op.lift&&!(op.fun>0)&&(Math.hypot(bx-cx,by-cy)>ringR||roundT>14)&&spOk()){spGo(i);return;}}
-    else if(!blk&&me.c!==CH.anzu&&diff(toOp)<0.25&&dOp<R0*0.9&&dC<ringR*0.8&&spOk()){spGo(i);return;}
+    else if(!blk&&me.c!==CH.anzu&&!me.c.hata&&diff(toOp)<0.25&&dOp<R0*0.9&&dC<ringR*0.8&&spOk()){spGo(i);return;}
   }
   // 左右の技（つよいほど 上手に使う）
   if(me.sks&&(me.sks[0]!=='none'||me.sks[1]!=='none')&&!(me.skT>0)&&Math.random()<L.skUse*0.2*dt){
@@ -1302,7 +1342,7 @@ function matchEnd(){state='over';if(SIM)return;if(NET&&NET.role==='host'&&MODE==
     $('titleLine').textContent=L('🏷 二つ名「'+titleFull(PK[0])+'」','🏷 Nickname: “'+titleFull(PK[0])+'”');diaryAdd();if(WEEK7)banner={t:L('🌙 七日の夢、おしまい','🌙 Seven Nights of Dreams, complete'),life:9999,col:'#ffd23f'};}
   try{const u=makeCard(w);document.getElementById('cardImg').src=u;document.getElementById('aSave').href=u;}catch(e){console.warn(e);}
   $('rpBox').hidden=WATCH||!!(NET&&NET.role==='guest'&&MODE==='net')||!lastRP||lastRP.length<20;   // 子は step を回さないので リプレイが無い
-  vidReset();showTip(w);$('bShare').hidden=MODE==='net'||WATCH;$('bShare').textContent=L('結果を送る','Share result');
+  vidReset();showTip(w);$('bShare').hidden=MODE==='net'||WATCH;$('bShare').textContent=L('結果を送る','Share result');hataEnd();
   document.getElementById('dreamLine').textContent=dreamTxt();
   if(!WATCH&&MODE!=='net'&&SKSEL.every(k=>k==='none')){try{if(!localStorage.getItem('anzumou_skhint')){localStorage.setItem('anzumou_skhint','1');document.getElementById('recLine').innerHTML+='<br><span style="font-weight:400">'+L('💡 えらぶ画面で、必殺技ボタンの 左右に 技（ふんばる・逆向き・よける・はたき・ため）を 置けます','💡 On the Choose screen you can put moves (Brace, Reverse, Sidestep, Slap, Charge) left and right of the Special button')+'</span>';}}catch(e){}}   // 1回だけ教える
   if(WATCH){document.getElementById('over').hidden=false;return;}
@@ -1348,7 +1388,7 @@ function diaryAdd(){const o=chOf(1);DIARY.unshift({d:jst(),mode:MODE,stg:stage,a
   if(WEEK7)DIARY.unshift({d:jst(),mode:'week7'});diarySave();}
 function diaryLine(e){if(e.mode==='week7')return L('🌙 七日の夢 おしまい','🌙 Seven Nights of Dreams, complete');const s=STG[e.stg]||{icon:'',name:''},sc=e.sc||[0,0],md=e.d?(+e.d.slice(5,7))+'/'+(+e.d.slice(8,10)):'';
   if(e.mode==='yonin')return (e.rk===1?'🏆':'✖')+' 🎪'+md+' '+s.icon+s.name+L('で 4人の大乱闘 ',' 4-Way Brawl: ')+ORD(e.rk)+L('（勝ったのは '+e.wn+'）',' (winner '+e.wn+')');
-  return (sc[0]>sc[1]?'✅':'✖')+' '+(e.story?'📜'+e.story+' ':e.mode==='daily'?'📅':'')+md+' '+s.icon+s.name+L('で ',' vs ')+(e.bi||'')+e.b+L(' に ',' ')+sc[0]+'−'+sc[1]+L('（ピタッ'+(e.pita||0)+'回）',' (Bullseye ×'+(e.pita||0)+')')+(e.ut?L(' うっちゃり！',' Utchari!'):'');}
+  return (sc[0]>sc[1]?'✅':'✖')+' '+(e.story?'📜'+e.story+' ':e.mode==='daily'?'📅':e.mode==='hata'?'📜':'')+md+' '+s.icon+s.name+L('で ',' vs ')+(e.bi||'')+e.b+L(' に ',' ')+sc[0]+'−'+sc[1]+L('（ピタッ'+(e.pita||0)+'回）',' (Bullseye ×'+(e.pita||0)+')')+(e.ut?L(' うっちゃり！',' Utchari!'):'');}
 function showDiary(){const D=DIARY.filter(e=>e.mode!=='week7'),el=$('diaryList'),days=new Set(D.map(e=>e.d)).size;$('diarySum').textContent=L(`夢を見た日：${days}日・${D.length}番`,`Dream days: ${days} · ${D.length} bouts`);el.innerHTML='';
   if(!DIARY.length){el.innerHTML='<p style="text-align:center">'+L('まだ 夢を見ていません。たいせん・ものがたり・きょうの取組で 取ると、1行ずつ たまります','No dreams yet. Each Battle, Story or Today\'s Bout adds one line')+'</p>';return;}
   for(const e of DIARY){const d=document.createElement('div');d.textContent=diaryLine(e);el.appendChild(d);}}
@@ -1735,11 +1775,11 @@ ctx.save();ctx.globalAlpha=a;
   const r=Math.max(34,R0*0.22),ax=W/2,ay=H*0.5;
   ctx.fillStyle='#b9475a';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(ax-r*2,ay+r*0.35,r*4,r*1.1,r*0.3);else ctx.rect(ax-r*2,ay+r*0.35,r*4,r*1.1);ctx.fill();   // ふとん
   ctx.fillStyle='#f4ead8';ctx.beginPath();ctx.ellipse(ax-r*1.3,ay+r*0.45,r*0.6,r*0.3,0,0,7);ctx.fill();   // まくら
-  const p=doll('anzu',0,r,0,0);p.sleep=true;p.ang=Math.PI/2+(DEEP===1?0.7:0);p.team='rgba(0,0,0,0)';p.sq=DEEP===1?0.3*Math.sin(t/260):0.08*Math.sin(t/600);   // 夢の深さ（2026-11-10）：負けたあとは 傾いて ねがえり
+  const p=doll('anzu',0,r,0,0);p.c=ANZU0;p.sleep=true;p.ang=Math.PI/2+(DEEP===1?0.7:0);p.team='rgba(0,0,0,0)';p.sq=DEEP===1?0.3*Math.sin(t/260):0.08*Math.sin(t/600);   // 夢の深さ（2026-11-10）：負けたあとは 傾いて ねがえり
   ctx.save();ctx.translate(ax,ay);if(DEEP===1)ctx.rotate(-0.32+0.12*Math.sin(t/420));drawPoyo(p,t);ctx.restore();
   const nz=DEEP===2?5:3;   // 連勝中は ぐっすり＝Zzz が5つ
   ctx.textAlign='center';for(let q=0;q<nz;q++){const ph=((t/1100)+q/nz)%1;ctx.globalAlpha=a*(1-ph);ctx.fillStyle='#dfe6ff';ctx.font=`bold ${Math.round(r*(0.35+ph*0.35))}px sans-serif`;ctx.fillText('z',ax+r*0.9+ph*r*0.9,ay-r*0.9-ph*r*1.4);}
-  ctx.globalAlpha=a;ctx.fillStyle='#fff6e6';ctx.font=`bold ${Math.max(EN?15:18,Math.min(26,W/(EN?19:15)))}px sans-serif`;const L2=Y4ON()?L('4人の 大乱闘の夢へ','Into a dream of a 4-way brawl'):MODE==='story'&&EP?L('「'+EP.t+'」の 夢へ','Into the dream of “'+EP.t+'”'):MODE==='daily'?L('きょうの取組の 夢へ',"Into the dream of Today's Bout"):L('むかしばなしの 土俵の夢へ','Into a dream of folktale sumo');const L1=DEEP===2?L('あんずは ぐっすり…','Anzu is fast asleep…'):DEEP===1?L('あんずは ねがえりを うった…','Anzu tossed and turned…'):L('あんずが ねむると…','When Anzu falls asleep…'),s1=INTRO0>=150?el<70:(DEEP>0&&el<30);   // もう一番の短い入口でも 夢の深さの言葉だけ出す
+  ctx.globalAlpha=a;ctx.fillStyle='#fff6e6';ctx.font=`bold ${Math.max(EN?15:18,Math.min(26,W/(EN?19:15)))}px sans-serif`;const L2=Y4ON()?L('4人の 大乱闘の夢へ','Into a dream of a 4-way brawl'):MODE==='story'&&EP?L('「'+EP.t+'」の 夢へ','Into the dream of “'+EP.t+'”'):MODE==='hata'&&HATA?L('「'+HATA.name+'」が 待つ 土俵の夢へ','Into the dream where '+HATA.name+' awaits'):MODE==='daily'?L('きょうの取組の 夢へ',"Into the dream of Today's Bout"):L('むかしばなしの 土俵の夢へ','Into a dream of folktale sumo');const L1=DEEP===2?L('あんずは ぐっすり…','Anzu is fast asleep…'):DEEP===1?L('あんずは ねがえりを うった…','Anzu tossed and turned…'):L('あんずが ねむると…','When Anzu falls asleep…'),s1=INTRO0>=150?el<70:(DEEP>0&&el<30);   // もう一番の短い入口でも 夢の深さの言葉だけ出す
   ctx.fillText(s1?L1:L2,W/2,ay+r*2.6);
   if(WX.on){ctx.font=`bold ${Math.max(14,Math.min(19,W/21))}px sans-serif`;ctx.globalAlpha=a*0.9;ctx.fillText(L('今夜の夢は ',"Tonight's dream: ")+wxName(WX),W/2,ay+r*2.6+28);ctx.globalAlpha=a;}   // 夢の天気
   if(MODE==='story'&&EP&&!s1){ctx.font=`${Math.max(EN?11:13,Math.min(17,W/(EN?30:24)))}px sans-serif`;ctx.globalAlpha=a*0.85;ctx.fillText(EP.line+L(' おすもう',''),W/2,ay+r*2.6+28);ctx.globalAlpha=a;}
@@ -1767,6 +1807,8 @@ function drawPoyo(p,t){
     for(const s of[-1,1]){ctx.fillStyle='#6e5640';ctx.beginPath();ctx.arc(s*p.r*0.55,-p.r*0.78,p.r*0.24,0,7);ctx.fill();ctx.fillStyle='#3e3026';ctx.beginPath();ctx.arc(s*p.r*0.55,-p.r*0.78,p.r*0.12,0,7);ctx.fill();}}
   if(k==='issun'){ctx.save();ctx.rotate(p.ang+Math.PI*0.75);ctx.strokeStyle='#c8ccd2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.r*0.4,0);ctx.lineTo(p.r*1.5,0);ctx.stroke();   // はりの刀
     ctx.fillStyle='#8a5a2a';ctx.fillRect(p.r*0.25,-3,p.r*0.25,6);ctx.restore();}
+  if(k==='anzu'&&p.c.ear)for(const s of[-1,1]){ctx.fillStyle=p.c.earCol||'#c98a58';ctx.beginPath();ctx.moveTo(s*p.r*0.2,-p.r*0.86);ctx.quadraticCurveTo(s*p.r*0.5,-p.r*1.3,s*p.r*0.74,-p.r*1.5);ctx.quadraticCurveTo(s*p.r*0.98,-p.r*1.05,s*p.r*0.94,-p.r*0.45);ctx.closePath();ctx.fill();ctx.stroke();   // ぴんと立った耳
+    ctx.fillStyle='#e9a9a0';ctx.beginPath();ctx.moveTo(s*p.r*0.46,-p.r*0.95);ctx.lineTo(s*p.r*0.7,-p.r*1.3);ctx.lineTo(s*p.r*0.82,-p.r*0.8);ctx.closePath();ctx.fill();ctx.fillStyle=p.c.col;}
   if(k==='oni')for(const s of[-1,1]){ctx.fillStyle='#f3e3b0';ctx.beginPath();ctx.moveTo(s*p.r*0.5,-p.r*0.7);ctx.lineTo(s*p.r*0.62,-p.r*1.25);ctx.lineTo(s*p.r*0.2,-p.r*0.85);ctx.closePath();ctx.fill();ctx.stroke();}
   if(k==='orochi'){const dk='#3f7a4c';for(let q=0;q<4;q++){const a=-Math.PI*(0.2+q*0.2)+Math.sin(t/260+q*1.7)*0.08,hx=Math.cos(a)*p.r*1.12,hy=Math.sin(a)*p.r*1.12;   // うしろの 小さな頭（ほかの首）
       ctx.strokeStyle=dk;ctx.lineWidth=p.r*0.22;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(Math.cos(a)*p.r*0.5,Math.sin(a)*p.r*0.5);ctx.lineTo(hx,hy);ctx.stroke();
@@ -1803,9 +1845,10 @@ function drawPoyo(p,t){
       ctx.globalAlpha=1;ctx.font=`${Math.round(p.r*0.62)}px sans-serif`;ctx.textBaseline='middle';ctx.fillText('🍶',-p.r*1.05,p.r*0.15);ctx.textBaseline='alphabetic';}}   // お酒で ねむっている
   if(p.c.prop){ctx.font=`${Math.round(p.r*0.75)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.c.prop,0,-p.r*1.05);ctx.textBaseline='alphabetic';}
   // あんずのたれ耳（体の前）
-  if(k==='anzu')for(const s of[-1,1]){ctx.fillStyle='#c98a58';ctx.beginPath();ctx.ellipse(s*p.r*0.82,p.r*0.05,p.r*0.24,p.r*0.42,s*0.2,0,7);ctx.fill();}
+  if(k==='anzu'&&!p.c.ear)for(const s of[-1,1]){ctx.fillStyle=p.c.earCol||'#c98a58';ctx.beginPath();ctx.ellipse(s*p.r*0.82,p.r*0.05,p.r*0.24,p.r*0.42,s*0.2,0,7);ctx.fill();}
   // 顔
   const ox=Math.cos(p.ang)*p.r*0.25,oy=Math.sin(p.ang)*p.r*0.25;
+  if(p.c.dark){ctx.fillStyle='#e6cdb0';ctx.beginPath();ctx.ellipse(ox,oy+p.r*0.15,p.r*0.3,p.r*0.24,0,0,7);ctx.fill();for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(ox+s*p.r*0.28,oy-p.r*0.13,p.r*0.17,p.r*0.2,0,0,7);ctx.fill();}}   // 黒っぽい毛は 目と口のまわりを明るく
   ctx.fillStyle='#222';ctx.strokeStyle='#222';
   if((p.out&&!(p.gh&&p.gh.w<=0))||p.face>0){ctx.lineWidth=2.5;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-4,ey-4);ctx.lineTo(ex+4,ey+4);ctx.moveTo(ex+4,ey-4);ctx.lineTo(ex-4,ey+4);ctx.stroke();}p.face=Math.max(0,p.face-1);}
   else if(p.sleep||p.nap>0){ctx.lineWidth=2.5;for(const s of[-1,1]){ctx.beginPath();ctx.arc(ox+s*p.r*0.28,oy-p.r*0.16,p.r*0.1,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
@@ -1830,7 +1873,7 @@ let safeK=0;
 function loop(t){if(window.__REC)return;const dt=Math.min(40,t-last)/16.67;last=t;if((safeK++%20)===0)readSafe();if(P&&state!=='over'&&state!=='menu'&&!(NET&&NET.role==='guest')&&!PAUSE&&!(NET&&NET.wait)){if(HS>0)HS-=dt;else step(dt);}
   if(NET&&NET.role==='host'&&MODE==='net'&&P&&state!=='menu'&&state!=='over'&&(netK++%2===0))netSend(netSnap());draw(t);
   bPause.hidden=!(P&&state!=='menu'&&state!=='over'&&MODE!=='net'&&!SIM);if(PAUSE)drawPause();
-  if(!document.getElementById('over').hidden)rpDraw(t);if(!document.getElementById('title').hidden)drawVs(t);if(!document.getElementById('pickP').hidden)drawPv(t);requestAnimationFrame(loop);}
+  if(!document.getElementById('over').hidden)rpDraw(t);if(!document.getElementById('title').hidden)drawVs(t);drawDogs(t);if(!document.getElementById('pickP').hidden)drawPv(t);requestAnimationFrame(loop);}
 
 // ===== えらぶ画面 =====
 function doll(k,i,r,x,y){return{i,k:CH[k].shape||CH[k].key,c:CH[k],x,y,vx:0,vy:0,r,r0:r,ang:i?Math.PI:0,sq:0,held:-1,spUsed:true,spLock:0,fun:0,kana:0,big:0,cd:0,face:0,out:false,noArrow:true,team:i?css('--p2'):css('--p1')};}
@@ -1963,6 +2006,44 @@ const LINE_URL='https:'+'/'+'/anzumou-line.anzu-no-yoru.workers.dev/auth/line?re
   b.onclick=()=>{const v=prompt(L('わんこの名前（8文字まで・空にすると あんず に もどります）','Your dog’s name (up to 8 letters. Leave empty to go back to Anzu)'),MYDOG);if(v===null)return;
     MYDOG=dogClean(v);try{localStorage.setItem('anzumou_dog',MYDOG);}catch(e){}gcEv(MYDOG?'dogname':'dogname-off');
     try{const q=new URLSearchParams(location.search);q.delete('n');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:''));}catch(e){location.reload();}};}
+// 🐶 うちの子をつくる・📜 果たし状（2026-12-22 試作）：サーバーなし。名前と見た目だけを リンクの # の後ろに入れる（#h=名前&c=毛の色&e=耳。# の後ろは 数える仕組みにも どこにも送られない）
+let DGN='home',dk={...LOOK};   // DGN＝作ったあと どこへ（home／hata＝受けて立つ／send＝送り返す）
+const dogV=()=>dogClean($('dogName').value);
+function dogLab(){$('bDog').textContent=MYDOG?L('🐶 '+MYDOG+'（かえる・📜果たし状を送る）','🐶 '+MYDOG+' (edit · 📜 send a challenge)'):L('🐶 うちの子を つくって、友だちに 📜果たし状','🐶 Make your dog & 📜 challenge a friend');}
+function dogOpen(n){DGN=n;dk={...LOOK};$('dogName').value=MYDOG;$('dogMsg').textContent='';for(const i of['title','hataP','over'])$(i).hidden=true;$('dogP').hidden=false;
+  $('dogOk').hidden=n==='send';$('dogOk').textContent=n==='hata'?L('⚔️ この子で 受けて立つ','⚔️ Fight with this dog'):L('この子で あそぶ','Play as this dog');$('dogSend').hidden=n==='hata';$('dogSee').hidden=n!=='home';dogBtns();$('dogP').scrollTop=0;}
+function dogBtns(){for(const [id,ls,key] of[['dogC',FUR.map(f=>L(f[0],f[1])),'c'],['dogE',[L('たれ耳','Floppy'),L('ぴんと 立った耳','Pointy')],'e']]){const el=$(id);el.textContent='';
+  ls.forEach((t,i)=>{const b=document.createElement('button');b.className='ch'+(dk[key]===i?' on':'');b.style.flexBasis=key==='c'?'calc(25% - 5px)':'calc(50% - 5px)';b.innerHTML='<canvas></canvas><span></span>';b.lastChild.textContent=t;b.setAttribute('aria-pressed',dk[key]===i);
+    b.onclick=()=>{dk[key]=i;dogBtns();};el.appendChild(b);const c=b.firstChild,k2={...dk,[key]:i};requestAnimationFrame(()=>dogPic(c,k2,17,0));});}}
+function dogPic(c,k,r,t,o={}){onCanvas(c,(g,w,h)=>{const p=doll('anzu',o.i||0,r,(o.x||0.5)*w,(o.y||0.56)*h);p.c=dogC('',k);p.ang=o.a===undefined?Math.PI/2:o.a;p.sq=o.sq||0;if(o.bg)o.bg(g,w,h);drawPoyo(p,t);});}
+function dogSet(){const v=dogV();MYDOG=v;LOOK={...dk};try{localStorage.setItem('anzumou_dog',MYDOG);localStorage.setItem('anzumou_look',LOOK.c+','+LOOK.e);}catch(e){}dogApply();dogLab();gcEv(MYDOG?'dogname':'dogname-off');}
+const dogNeed=()=>{if(dogV())return true;$('dogMsg').textContent=L('なまえを 入れてください（8文字まで）','Please enter a name (up to 8 letters)');$('dogName').focus();return false;};
+function hataUrl(){const here=/^https?:$/.test(location.protocol)&&!/claude/.test(location.host);return(here?location.origin+location.pathname:SHARE_URL)+'?ref=hata#h='+encodeURIComponent(MYDOG)+'&c='+LOOK.c+'&e='+LOOK.e;}
+function hataText(){const end=L(`「${MYDOG}」が 土俵で 待っています。勝てますか？\n（ボタン1つの すもう・無料・登録なし）\n`,`${MYDOG} is waiting in the ring. Can you win?\n(One-button sumo · free · no sign-up)\n`)+hataUrl();
+  if(DGN==='send'&&HATA)return(lastW===0?L(`📜「${HATA.name}」の果たし状、${score[0]}−${score[1]} で 勝ちました！\nこんどは `,`📜 Beat ${HATA.name}'s challenge ${score[0]}−${score[1]}!\nNow `):L(`📜「${HATA.name}」に ${score[0]}−${score[1]} で 負けました…\nかたきうちに `,`📜 Lost to ${HATA.name} ${score[0]}−${score[1]}…\nFor revenge, `))+end;
+  return L('📜 果たし状\n','📜 A challenge!\n')+end;}
+async function hataSend(msg){gcEv(DGN==='send'?'hata-back':'hata-send');const r=await sendText(hataText());if(r==='abort')return;
+  msg.textContent=r==='share'?L('送りました！','Sent!'):r?L('コピーしました。LINE などに はりつけて 送ってください','Copied. Paste it into a message to your friend'):L('コピーできませんでした','Could not copy');
+  if(/claude/.test(location.host))msg.textContent+=L('（試しのページ：リンクは 1/9 から ひらきます）',' (Test page: links open from Jan 9)');}
+function hataOpen(){$('title').hidden=true;$('hataP').hidden=false;$('hataT').textContent=L(`「${HATA.name}」が 勝負を 待っています！`,`${HATA.name} challenges you to a sumo bout!`);
+  $('hataS').textContent=L('土俵：','Ring: ')+STG[HATA.stg].icon+STG[HATA.stg].name+L('　先に 3番 とったら 勝ち',' · First to 3 wins');$('hataGo').textContent=MYDOG?L('⚔️ '+MYDOG+' で 受けて立つ','⚔️ Accept with '+MYDOG):L('⚔️ 受けて立つ','⚔️ Accept');
+  $('hataMy').textContent=MYDOG?L('🐶 名前・毛の色を かえる','🐶 Change your dog'):L('🐶 うちの子を つくって 受けて立つ','🐶 Accept with your own dog');}
+function hataStart(){gcEv('hata-go');netClose();$('hataP').hidden=true;$('dogP').hidden=true;MODE='hata';EP=null;FSTG=HATA.stg;MLV='futsuu';newMatch(true);}
+function hataEnd(){const on=MODE==='hata'&&HATA;$('bHata').hidden=!on;$('hataMsg').textContent='';if(!on)return;$('bShare').hidden=true;
+  $('bHata').textContent=MYDOG?L(`📜 ${MYDOG} の 果たし状を 送り返す`,`📜 Send back a challenge from ${MYDOG}`):L('📜 うちの子で 果たし状を 送り返す','📜 Make your dog & challenge back');}
+function drawDogs(t){if(!$('dogP').hidden)dogPic($('dogCv'),dk,36,t,{y:0.58,sq:0.2*Math.abs(Math.sin(t/300)),a:Math.PI/2+Math.sin(t/900)*0.9});
+  if(!$('hataP').hidden&&HATA){const th=TH[HATA.stg];dogPic($('hataCv'),HATA.k,46,t,{i:1,y:0.55,sq:0.25*Math.abs(Math.sin(t/260)),a:Math.PI/2+Math.sin(t/700)*0.5,bg:(g,W2,H2)=>{const b=g.createLinearGradient(0,0,0,H2);b.addColorStop(0,th?th.bg[0]:'#3a2b20');b.addColorStop(1,th?th.bg[1]:'#5a4330');g.fillStyle=b;g.fillRect(0,0,W2,H2);g.fillStyle=th?th.ring:'#e9cf9b';g.beginPath();g.ellipse(W2/2,H2*0.86,W2*0.44,H2*0.26,0,0,7);g.fill();}});}}
+$('dogH').textContent=L('🐶 うちの子','🐶 Your dog');$('dogName').placeholder=L('なまえ（8文字まで）','Name (up to 8 letters)');$('dogL1').textContent=L('毛の色','Coat');$('dogL2').textContent=L('耳','Ears');$('dogSend').textContent=L('📜 果たし状を 友だちに 送る','📜 Send a challenge to a friend');$('dogSee').textContent=L('👀 とどく画面を 見る','👀 Preview it');$('dogClose').textContent=L('もどる','Back');
+$('hataH').textContent=L('果たし状','Challenge!');$('hataN').textContent=L('押すだけの すもう「あんずもう」・無料・登録なし','“Anzumou” — a one-tap sumo game (free, no sign-up)');$('hataClose').textContent=L('ほかの あそびを 見る','See other modes');
+if(haOpen()){dogLab();$('bDog').onclick=()=>dogOpen('home');}
+for(const e of document.querySelectorAll('.howHata'))e.hidden=!haOpen();
+$('dogOk').onclick=()=>{if(DGN==='hata'){if(!dogNeed())return;dogSet();hataStart();return;}dogSet();$('dogP').hidden=true;$('title').hidden=false;};
+$('dogSend').onclick=()=>{if(!dogNeed())return;dogSet();hataSend($('dogMsg'));};
+$('dogSee').onclick=()=>{if(!dogNeed())return;dogSet();HATA=hataOf(MYDOG,{...LOOK});$('dogP').hidden=true;hataOpen();};
+$('dogClose').onclick=()=>{$('dogP').hidden=true;$(DGN==='hata'?'hataP':DGN==='send'?'over':'title').hidden=false;};
+$('hataGo').onclick=hataStart;$('hataMy').onclick=()=>dogOpen('hata');$('hataClose').onclick=()=>{$('hataP').hidden=true;$('title').hidden=false;};
+$('bHata').onclick=()=>{if(MYDOG){DGN='send';hataSend($('hataMsg'));}else dogOpen('send');};
+{const q=new URLSearchParams(location.hash.slice(1)),h=dogClean(q.get('h'));addEventListener('hashchange',()=>{if(/[#&]h=/.test(location.hash))location.reload();});if(h&&haOpen()&&!/[?&](watch|rec|room)/.test(location.search)){HATA=hataOf(h,lookFix(q.get('c'),q.get('e')));hataOpen();gcEv('hata-open');}}   // リンクで来た人
 if(LINE_URL&&!EN){$('bLine').hidden=false;$('bLine').onclick=()=>{gcEv('line');open(LINE_URL,'_blank');};}
 $('bInstall').onclick=async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice;}catch(e){}INST=null;$('bInstall').hidden=true;};
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&location.protocol==='https:'&&!window.claude)$('iosHint').hidden=false;
