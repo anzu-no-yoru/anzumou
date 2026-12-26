@@ -85,6 +85,22 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
 .foot{position:sticky;bottom:0;z-index:2;margin:8px -18px -18px;padding:2px 18px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 #rpCv{width:100%;height:120px;display:block;border-radius:12px;margin:6px 0 0}
 .wk{display:block;white-space:nowrap;word-spacing:-1.5px;font-size:min(10.5px,2.7vw);font-weight:400;margin-top:3px;letter-spacing:0}
+.st{display:flex;align-items:center;gap:8px;text-align:left;width:100%}
+button.st{margin:0 0 6px;padding:6px 10px 6px 8px;font-size:15px}
+.st canvas{flex:0 0 50px;width:50px;height:50px}
+.st>span{flex:1;min-width:0;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.st small{display:block;font-size:12px;font-weight:400;line-height:1.4}
+.st i{font-size:12px;font-style:normal;font-weight:400;line-height:1.3;text-align:center}
+button.st:disabled{color:var(--sub)}
+button.go.st.yoru{background:linear-gradient(150deg,#121840,#43295c);color:#fff6e6;padding:10px 12px 10px 8px;margin-bottom:8px}
+.yoru canvas{flex-basis:78px;width:78px;height:78px}
+.yoru b{font-size:19px}
+.maki{border-top:1px solid var(--line);text-align:left}
+.maki summary{display:flex;align-items:center;gap:8px;padding:12px 4px;cursor:pointer;list-style:none}
+.maki summary::-webkit-details-marker{display:none}
+.maki summary:before{content:'▶';font-size:11px;color:var(--sub)}
+.maki[open] summary:before{content:'▼'}
+.maki summary span{flex:1;font-size:12px;color:var(--sub)}
 #diaryList{text-align:left;font-size:14px;line-height:1.6;max-height:52vh;overflow:auto;margin:6px 0}
 @media (pointer:coarse){.kb{display:none}}
 #diaryList div{border-top:1px solid var(--line);padding:4px 2px}
@@ -208,8 +224,9 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
   <div class="box">
     <h2 style="margin:0 0 4px">📜 ものがたり</h2>
     <p>あんずが夢で むかしばなしの中へ。インスタ <b>@anzu_no_yoru</b> にリールが出た日に、その話の土俵が ひらきます</p>
-    <div id="storyList" style="display:flex;flex-direction:column;gap:6px;margin:8px 0"></div>
-    <details id="srcBox" style="margin:4px 0 10px;text-align:left"><summary style="cursor:pointer">📚 おはなしのもと（読んでみたい人へ）</summary><p style="margin:6px 0 4px;font-size:13px">夢の中の話は 30秒用に みじかくしたものです。もとの話は 青空文庫（無料）で読めます</p><div id="srcList" style="display:flex;flex-direction:column;gap:4px;font-size:13px"></div></details>
+    <div id="storyTop" style="margin-top:10px"></div>
+    <div id="storyList" style="margin:6px 0 8px;border-bottom:1px solid var(--line)"></div>
+    <details id="srcBox" style="margin:4px 0 10px;text-align:left"><summary style="cursor:pointer">📚 おはなしのもと（読んでみたい人へ）</summary><p style="margin:6px 0 4px;font-size:13px">夢の中の話は リール用に みじかくしたものです。もとの話は 青空文庫（無料）で読めます</p><div id="srcList" style="display:flex;flex-direction:column;gap:4px;font-size:13px"></div></details>
     <button id="bStoryClose" class="go">とじる</button>
   </div>
 </div>
@@ -431,7 +448,7 @@ if(EN){document.title='Anzumou — Anzu\'s Dream Sumo';const Q=(q,h)=>{const e=d
   Q('#bHost','🔗 Send a link to a friend');Q('#bRand','🎲 Battle someone');Q('#randNote','You are paired automatically with someone playing now. If nobody comes in 20 seconds, you play the computer.');Q('#bInvite','🔗 Send the link');Q('#bJoin','Join');document.getElementById('netCode').placeholder='4 digits';
   Q('#netNote','Your character is the one picked on the Choose screen. The ring is the host\'s. If the line drops, the game waits up to 25 seconds and resumes. Use home or mobile internet (some office networks block it).');Q('#bNetClose','Close');
   Q('#storyP h2','📜 Stories');Q('#storyP .box>p','Anzu dreams her way into Japanese folktales. Each tale\'s ring opens on the day its reel is posted on Instagram <b>@anzu_no_yoru</b>');
-  Q('#srcBox summary','📚 Where the tales come from');Q('#srcBox p','The dream versions are shortened to 30 seconds. The original tales can be read for free on Aozora Bunko (in Japanese)');Q('#bStoryClose','Close');
+  Q('#srcBox summary','📚 Where the tales come from');Q('#srcBox p','The dream versions are shortened for the reels. The original tales can be read for free on Aozora Bunko (in Japanese)');Q('#bStoryClose','Close');
   Q('#recP h2','🏅 Records');Q('#recP .box>p','Your record against the computer. Stored only on this device');Q('#bRecClose','Close');
   Q('#diaryP h2','📔 Dream Diary');Q('#diaryP .box>p','The bouts Anzu has dreamed (newest first, up to 200). Stored only on this device');Q('#bDiaryCopy','Copy diary');Q('#bDiaryClose','Close');
   Q('#bRe','One more bout');Q('#bMenu','Menu');Q('#cardHint','Press and hold the image to save it');Q('#aSave','Save image');Q('#bShare','Share result');
@@ -529,6 +546,55 @@ const STORY=[
   {k:'bunbuku',d:'2026-11-19',t:'ぶんぶくちゃがま',base:'tanuki',shape:'tanuki',name:'ちゃがまの たぬき',icon:'🫖',col:'#8f7a62',prop:'',stg:'tsuchi',lv:'tsuyoi',line:'つなわたりをする ちゃがまの たぬきと'},
   {k:'kaguya',d:'2026-11-20',t:'かぐやひめ',base:'usagi',shape:'usagi',name:'月の うさぎ',icon:'🌕',col:'#fff3c4',prop:'🎋',stg:'uchu',lv:'tsuyoi',line:'かぐやひめの むかえに来た、月の うさぎと'},
   {k:'yukionna',d:'2026-11-21',t:'ゆきおんな',base:'usagi',shape:'plain',name:'ゆきおんな',icon:'❄️',col:'#e3eeff',prop:'❄️',stg:'yuki',lv:'tsuyoi',line:'ふぶきの夜の ゆきおんなと'},
+  // ── 二の巻から（2026-12-26 だいさん「進めて」）。リールは 11/7 から毎晩なので、リールの「第N夜」と ここの「第N話」は 同じ番号になる。d を リールの日のまま 1晩も抜かさずに足すこと ──
+  // shape＝SHP の姿（耳・くちばし・着物など）、x＝その細かい ちがい、sp＝必殺技の呼び名（はたらきは base と同じ）
+  {k:'kurage',d:'2026-11-22',t:'くらげのおつかい',base:'tanuki',shape:'kurage',name:'くらげ',icon:'🎐',col:'#f2c4d6',prop:'💬',stg:'umi',lv:'futsuu',sp:'ふにゃふにゃ',line:'おしゃべりで 骨を なくした くらげと'},
+  {k:'shippei',d:'2026-11-23',t:'しっぺいたろう',base:'oni',shape:'saru',x:{i:1},name:'大ざる',icon:'🦍',col:'#7d4f33',prop:'',stg:'tsuchi',lv:'tsuyoi',sp:'ばかぢから',line:'しっぺい太郎を こわがる 大ざると'},
+  {k:'obasute',d:'2026-11-24',t:'うばすてやま',base:'anzu',shape:'hito',x:{v:.55,r:'mage',c:'#6a4a86',m:1},name:'とのさま',icon:'🏯',col:'#f1cfae',prop:'',stg:'tsuchi',lv:'futsuu',sp:'ひかえおろう',line:'年よりを 島流しに したがる とのさまと'},
+  {k:'nezumi',d:'2026-11-25',t:'ねずみのよめいり',base:'tanuki',shape:'kabe',name:'かべ',icon:'🧱',col:'#f4f0e6',prop:'',stg:'sabaku',lv:'futsuu',sp:'びくともしない',line:'風にも びくともしない かべと'},
+  {k:'uriko',d:'2026-11-26',t:'うりこひめこ',base:'tanuki',shape:'oni',name:'あまんじゃく',icon:'👺',col:'#9dbb52',prop:'🎀',stg:'tsuchi',lv:'futsuu',sp:'姫に ばける',line:'姫に 化けた あまんじゃくと'},
+  {k:'tanishi',d:'2026-11-27',t:'たにしのしゅっせ',base:'issun',shape:'tanishi',name:'たにし',icon:'🐌',col:'#c3ae85',prop:'',stg:'umi',lv:'futsuu',sp:'りっぱな すがた',line:'長者の おむこさんに なった たにしと'},
+  {k:'kuzunoha',d:'2026-11-28',t:'くずのは',base:'usagi',shape:'kitsune',name:'くずのは',icon:'🦊',col:'#e2914a',prop:'',stg:'uchu',lv:'futsuu',sp:'きつねとび',line:'森へ 帰る まえの、きつねの お母さんと'},
+  {k:'matsuyama',d:'2026-11-29',t:'まつやまかがみ',base:'anzu',shape:'anzu',x:{e:'#a3b7c8'},name:'かがみの あんず',icon:'🐩',col:'#dbe6ee',prop:'✨',stg:'yuki',lv:'futsuu',sp:'んわ',line:'かがみの中の、自分に そっくりな あんずと'},
+  {k:'kintaro',d:'2026-11-30',t:'きんたろう',base:'kintaro',shape:'kuma',name:'くま',icon:'🐻',col:'#8a5f3c',prop:'',stg:'yama',lv:'tsuyoi',sp:'うわてなげ',line:'足柄山で、金太郎の すもう友だちの くまと'},
+  {k:'oniroku',d:'2026-12-01',t:'おにろく',base:'oni',shape:'oni',name:'おにろく',icon:'👹',col:'#4f9a80',prop:'',stg:'umi',lv:'futsuu',sp:'目玉を よこせ',line:'名前を あてられると 消える おにと'},
+  {k:'osho',d:'2026-12-02',t:'おしょうさんとこぞう',base:'issun',shape:'hito',x:{r:'bozu',c:'#7f8790'},name:'こぞうさん',icon:'🍯',col:'#f6d3b0',prop:'🍯',stg:'tsuchi',lv:'yowai',sp:'あめパワー',line:'「毒」の あめを ぜんぶ なめた こぞうさんと'},
+  {k:'tawara',d:'2026-12-03',t:'たわらのとうた',base:'oni',shape:'mukade',name:'大むかで',icon:'🐛',col:'#bb5836',prop:'',stg:'umi',lv:'tsuyoi',sp:'ひゃっぽん足',line:'矢も はねかえす、山の 大むかでと'},
+  {k:'ushiwaka',d:'2026-12-04',t:'うしわかとべんけい',base:'oni',shape:'hito',x:{r:'zukin',c:'#33323a',m:1},name:'べんけい',icon:'🌉',col:'#eec29c',prop:'',stg:'uchu',lv:'tsuyoi',sp:'なぎなた',line:'五条の橋で、千本めの 刀を ねらう べんけいと'},
+  {k:'neko',d:'2026-12-05',t:'ねこのそうし',base:'usagi',shape:'neko',name:'ねこ',icon:'🐱',col:'#f7efdf',prop:'',stg:'tsuchi',lv:'futsuu',sp:'ねこジャンプ',line:'綱を とかれて 大よろこびの ねこと'},
+  {k:'fukuro',d:'2026-12-06',t:'ふくろうとからす',base:'anzu',shape:'tori',x:{v:.7,k:'fuku',w:'#8a6240',p:[1.12,.2]},name:'ふくろう',icon:'🦉',col:'#b98a5c',prop:'🎨',stg:'uchu',lv:'futsuu',sp:'ホー',line:'からすを まっ黒に 染めた ふくろうと'},
+  // ── 三の巻 ──
+  {k:'kaminari',d:'2026-12-07',t:'かみなりのさずけもの',base:'anzu',shape:'kaminari',x:{s:'kaminari'},name:'かみなり',icon:'⚡',col:'#e2654c',prop:'',stg:'uchu',lv:'tsuyoi',sp:'ゴロゴロ',line:'雲から おちてきた 小さな かみなりと'},
+  {k:'rashomon',d:'2026-12-08',t:'らしょうもんのおに',base:'oni',shape:'oni',x:{p:[1.1,-.2]},name:'羅生門の おに',icon:'👹',col:'#a8405a',prop:'💪',stg:'tsuchi',lv:'tsuyoi',sp:'腕を かえせ',line:'腕を とりかえしに 来た おにと'},
+  {k:'shishi',d:'2026-12-09',t:'きつねとしし',base:'anzu',shape:'shishi',x:{v:.42},name:'しし',icon:'🦁',col:'#f0b94e',prop:'',stg:'sabaku',lv:'futsuu',sp:'ガオー',line:'ほえすぎて 頭が すぽんと ぬけた ししと'},
+  {k:'haruyama',d:'2026-12-10',t:'はるやまあきやま',base:'usagi',shape:'hito',x:{r:'mizura',c:'#d9742e'},name:'秋山の 神さま',icon:'🍁',col:'#f6d3b0',prop:'🍁',stg:'tsuchi',lv:'futsuu',sp:'もみじの まい',line:'約束を わすれた ふりの、秋山の 神さまと'},
+  {k:'shiroitori',d:'2026-12-11',t:'しろいとり',base:'usagi',shape:'hito',x:{r:'hime',c:'#f3a9bd',g:1},name:'天女',icon:'🦢',col:'#fbe3cf',prop:'',stg:'umi',lv:'futsuu',sp:'はごろも ふわり',line:'かくされた 羽衣を さがす 天女と'},
+  {k:'sarutokani',d:'2026-12-12',t:'さるとかに',base:'tanuki',shape:'kani',name:'かに',icon:'🦀',col:'#e65f43',prop:'',stg:'tsuchi',lv:'futsuu',sp:'はさみガード',line:'お餅を まもる かにと'},
+  {k:'miwa',d:'2026-12-13',t:'みわのあさいと',base:'tanuki',shape:'hito',x:{r:'mizura',c:'#5a4aa0'},name:'なぞの おむこさん',icon:'🧵',col:'#f1cfae',prop:'❓',stg:'uchu',lv:'futsuu',sp:'ないしょ',line:'夜だけ くる、なぞの おむこさんと'},
+  {k:'kitsutsuki',d:'2026-12-14',t:'すずめときつつき',base:'usagi',shape:'tori',x:{k:'kitsu',w:'#3f7f55',h:'#f6f1e2'},name:'きつつき',icon:'🐦',col:'#5fa777',prop:'',stg:'tsuchi',lv:'futsuu',sp:'コツコツ',line:'お化粧の とちゅうの きつつきと'},
+  {k:'hachiman',d:'2026-12-15',t:'はちまんたろう',base:'anzu',shape:'hito',x:{v:.36,r:'ebosi',c:'#c0392b',z:1,p:[1.05,-.95]},name:'八幡太郎',icon:'🏹',col:'#f1cfae',prop:'💤',stg:'tsuchi',lv:'yowai',sp:'ぐうぐう いびき',line:'牛車で ぐっすり ねむる 八幡太郎と'},
+  {k:'akadama',d:'2026-12-16',t:'あかいたま',base:'anzu',shape:'hito',x:{v:.8,r:'kan',c:'#2f5f9e',m:1},name:'王子さま',icon:'🤴',col:'#f1cfae',prop:'',stg:'umi',lv:'futsuu',sp:'がみがみ',line:'がみがみ しかってばかりの 王子さまと'},
+  {k:'kaeru',d:'2026-12-17',t:'かえるとみみず',base:'usagi',shape:'kaeru',name:'かえる',icon:'🐸',col:'#7cbb52',prop:'',stg:'umi',lv:'futsuu',sp:'ケロケロとび',line:'悪口を 言って しかられた かえると'},
+  {k:'tamura',d:'2026-12-18',t:'たむらしょうぐん',base:'oni',shape:'hito',x:{r:'kabuto',c:'#a02c28',m:1},name:'田村将軍',icon:'🎏',col:'#eec29c',prop:'',stg:'sabaku',lv:'tsuyoi',sp:'とつげき',line:'矢が なくなって ピンチの 将軍と'},
+  {k:'inaba',d:'2026-12-19',t:'いなばのしろうさぎ',base:'oni',shape:'same',name:'わにざめ',icon:'🦈',col:'#5f8299',prop:'',stg:'umi',lv:'tsuyoi',sp:'がぶりより',line:'うさぎに だまされて おこった わにざめと'},
+  {k:'mitsubachi',d:'2026-12-20',t:'みつばち',base:'issun',shape:'hachi',name:'みつばち',icon:'🐝',col:'#f7c843',prop:'',stg:'tsuchi',lv:'futsuu',sp:'みんなで ブーン',line:'約束の 針を 使わない みつばちと'},
+  {k:'nue',d:'2026-12-21',t:'ぬえ',base:'usagi',shape:'nue',name:'ぬえ',icon:'🐯',col:'#e59a3c',prop:'',stg:'uchu',lv:'tsuyoi',sp:'まっ黒な 雲',line:'夜の 御所の 屋根に 来る ぬえと'},
+  // ── 四の巻 ──
+  {k:'umisachi',d:'2026-12-22',t:'うみさちやまさち',base:'oni',shape:'hito',x:{r:'mizura',c:'#9c4a32',m:1},name:'海幸彦',icon:'🎣',col:'#eec29c',prop:'🎣',stg:'umi',lv:'futsuu',sp:'ゆるさない',line:'つり針を かえせと おこる お兄さんと'},
+  {k:'hato',d:'2026-12-23',t:'はと',base:'tanuki',shape:'tori',x:{k:'hato',w:'#7f92a3',h:'#e3eaf0'},name:'子ばと',icon:'🕊️',col:'#a9b9c6',prop:'',stg:'tsuchi',lv:'yowai',sp:'はんたい',line:'いつも はんたいの ことを する 子ばとと'},
+  {k:'chinzei',d:'2026-12-24',t:'ちんぜいはちろう',base:'oni',shape:'hito',x:{r:'toge',c:'#2f2d33',m:1},name:'鬼が島の 大男',icon:'🏝️',col:'#e2a982',prop:'',stg:'umi',lv:'tsuyoi',sp:'ぶちかまし',line:'赤い かみの、鬼が島の 大男と'},
+  {k:'yumedono',d:'2026-12-25',t:'ゆめどの',base:'usagi',shape:'ryu',name:'青い 龍',icon:'🐉',col:'#5aa6da',prop:'',stg:'uchu',lv:'tsuyoi',sp:'海を ひとっとび',line:'太子を のせて 海を こえた 青い 龍と'},
+  {k:'hirame',d:'2026-12-26',t:'ひらめ',base:'anzu',shape:'hirame',x:{v:.5},name:'ひらめ',icon:'🐟',col:'#b99767',prop:'',stg:'umi',lv:'futsuu',sp:'じろり',line:'にらみすぎて 目が せなかへ 行った ひらめと'},
+  {k:'sessho',d:'2026-12-27',t:'せっしょうせき',base:'anzu',shape:'kitsune',x:{v:.6,o:9},name:'きゅうびの きつね',icon:'🦊',col:'#eea83f',prop:'',stg:'sabaku',lv:'tsuyoi',sp:'毒の けむり',line:'毒の 石に なった、九つの しっぽの きつねと'},
+  {k:'hachikatsugi',d:'2026-12-28',t:'はちかつぎ',base:'tanuki',shape:'hito',x:{r:'hachi',c:'#d2435a'},name:'はちかつぎ',icon:'👸',col:'#fbe3cf',prop:'',stg:'tsuchi',lv:'futsuu',sp:'鉢ガード',line:'頭の 鉢が とれない お姫さまと'},
+  {k:'orochi',d:'2026-12-29',t:'やまたのおろち',base:'orochi',shape:'orochi',x:{p:[1.2,.3]},name:'ほろよい おろち',icon:'🍶',col:'#86ad5e',prop:'🍶',stg:'tsuchi',lv:'tsuyoi',line:'お酒で ほろよいの、八つの 頭の おろちと'},
+  {k:'sukuna',d:'2026-12-30',t:'すくなびこな',base:'issun',shape:'hito',x:{r:'mizura',c:'#e39a3b'},name:'すくなびこな',icon:'🍃',col:'#f6d3b0',prop:'🍃',stg:'umi',lv:'futsuu',sp:'国づくり',line:'草の実の 舟で 来た、小さな 神さまと'},
+  {k:'iwato',d:'2026-12-31',t:'あまのいわと',base:'kintaro',shape:'hito',x:{r:'mizura',c:'#e0702c',m:1,n:1},name:'力もちの 神さま',icon:'🌅',col:'#eec29c',prop:'',stg:'uchu',lv:'tsuyoi',sp:'岩戸なげ',line:'岩の戸を あけて 朝を よぶ 神さまと'},
+  {k:'ushikai',d:'2027-01-01',t:'うしかいうまかい',base:'oni',shape:'ushi',name:'うし',icon:'🐮',col:'#f6f2ea',prop:'',stg:'tsuchi',lv:'futsuu',sp:'つのづき',line:'名を かくした 王子たちが 番をした うしと'},
+  {k:'tebukuro',d:'2027-01-02',t:'てぶくろをかいに',base:'usagi',shape:'kitsune',name:'子ぎつね',icon:'🧤',col:'#f0a561',prop:'🧤',stg:'yuki',lv:'yowai',sp:'コンコン',line:'手袋を 買いに 来た 子ぎつねと'},
+  {k:'amedama',d:'2027-01-03',t:'あめだま',base:'oni',shape:'hito',x:{r:'mage',c:'#2c4a72',m:2},name:'さむらい',icon:'🍬',col:'#eec29c',prop:'🍬',stg:'umi',lv:'futsuu',sp:'あめ まっぷたつ',line:'わたし舟で いねむり中の さむらいと'},
+  {k:'kamado',d:'2027-01-04',t:'たみのかまど',base:'tanuki',shape:'kamado',name:'かまど',icon:'🍚',col:'#cdb08a',prop:'',stg:'tsuchi',lv:'futsuu',sp:'ごはんが たけた',line:'三年ぶりに けむりの 出た かまどと'},
+  {k:'yukiwatari',d:'2027-01-05',t:'ゆきわたり',base:'usagi',shape:'kitsune',name:'紺三郎',icon:'🍡',col:'#f3e4cc',prop:'🍡',stg:'yuki',lv:'tsuyoi',sp:'かた雪 かんこ',line:'幻燈会に さそってくれる 子ぎつねの 紺三郎と'},
 ];
 if(EN){const SE={kasajizo:['Kasa Jizo','Jizo','Sumo with the Jizo statue who was given a straw hat on a snowy night'],tsuru:['The Grateful Crane','Crane','Sumo with the crane who weaves at the loom'],
   suzume:['The Tongue-Cut Sparrow','Sparrow','Sumo at the sparrows\' inn in the bamboo grove'],sarukani:['The Monkey and the Crab','Monkey','Sumo with the mean monkey under the persimmon tree'],
@@ -537,14 +603,51 @@ if(EN){const SE={kasajizo:['Kasa Jizo','Jizo','Sumo with the Jizo statue who was
   kachikachi:['Kachi-Kachi Mountain','Tanuki','Sumo with the tanuki of Kachi-Kachi Mountain'],hanasaka:['The Old Man Who Made Flowers Bloom','Pochi','Dog-to-dog sumo with Pochi, the dog who makes flowers bloom'],
   issun:['Issun-boshi','Issun-boshi','Sumo with Issun-boshi, who came in a rice-bowl boat'],warashibe:['The Straw Millionaire','Horse','Sumo with the horse traded up from a single straw'],
   bunbuku:['The Lucky Tea Kettle','Kettle Tanuki','Sumo with the tightrope-walking kettle tanuki'],kaguya:['Princess Kaguya','Moon Rabbit','Sumo with the moon rabbit who came for Princess Kaguya'],
-  yukionna:['Yuki-onna','Yuki-onna','Sumo with the Snow Woman on a blizzard night']};for(const e of STORY){const x=SE[e.k];if(x){e.t=x[0];e.name=x[1];e.line=x[2];}}}
+  yukionna:['Yuki-onna','Yuki-onna','Sumo with the Snow Woman on a blizzard night'],
+  // 二の巻から（[題, あいて, 一文, 必殺技の呼び名]）
+  kurage:['The Jellyfish Messenger','Jellyfish','Sumo with the jellyfish who lost its bones for talking too much','Wobble'],shippei:['Shippei Taro','Giant Ape','Sumo with the giant ape who fears the dog Shippei Taro','Brute Force'],
+  obasute:['Obasute Mountain','Lord','Sumo with the lord who ordered old folks sent away','Bow Down'],nezumi:['The Mouse\'s Marriage','Wall','Sumo with the wall that no wind can move','Unshakable'],
+  uriko:['Uriko-hime','Amanjaku','Sumo with Amanjaku, the imp who posed as the princess','Disguise'],tanishi:['The Pond Snail Groom','Pond Snail','Sumo with the tiny snail who married a rich man\'s daughter','Full Size'],
+  kuzunoha:['Kuzunoha the Fox','Kuzunoha','Sumo with the fox mother before she goes home to the forest','Fox Hop'],matsuyama:['The Mirror of Matsuyama','Mirror Anzu','Sumo with Anzu\'s own reflection in the mirror','fooW'],
+  kintaro:['Kintaro','Bear','Sumo with the bear who wrestles Kintaro on Mt. Ashigara','Overarm Throw'],oniroku:['The Carpenter and Oniroku','Oniroku','Sumo with the oni who vanishes when you guess his name','Give Me Your Eyes'],
+  osho:['The Priest and the Novice','Novice','Sumo with the young novice who ate all the “poison” candy','Candy Power'],tawara:['Tawara Toda and the Centipede','Giant Centipede','Sumo with the mountain centipede whose shell stops arrows','Hundred Legs'],
+  ushiwaka:['Ushiwaka and Benkei','Benkei','Sumo with Benkei, out to win his 1,000th sword on Gojo Bridge','Naginata'],neko:['The Cats and the Mice','Cat','Sumo with the cat who is thrilled to be off the leash','Cat Leap'],
+  fukuro:['The Owl and the Crow','Owl','Sumo with the dyer owl who turned the crow black','Hoot'],
+  kaminari:['The Thunder\'s Gift','Little Thunder','Sumo with the little thunder god who fell from the clouds','Rumble'],rashomon:['The Oni of Rashomon','Rashomon Oni','Sumo with the oni who came back for his arm','My Arm'],
+  shishi:['The Fox and the Lion','Lion','Sumo with the lion who roared until his head popped off','Roar'],haruyama:['Spring Mountain and Autumn Mountain','Autumn God','Sumo with the autumn god who “forgot” his lost bet','Maple Storm'],
+  shiroitori:['The White Bird','Heavenly Maiden','Sumo with the heavenly maiden looking for her robe of feathers','Feather Robe'],sarutokani:['The Monkey, the Crab and the Rice Cake','Crab','Sumo with the crab guarding the rice cake','Claw Guard'],
+  miwa:['The Thread of Miwa','Mystery Groom','Sumo with the mystery groom who only comes at night','It\'s a Secret'],kitsutsuki:['The Sparrow and the Woodpecker','Woodpecker','Sumo with the woodpecker still putting on makeup','Peck Peck'],
+  hachiman:['Hachiman Taro','Hachiman Taro','Sumo with Hachiman Taro, fast asleep in his ox cart','Snore'],akadama:['The Red Jewel','Prince','Sumo with the selfish prince who keeps scolding his wife','Nag Nag'],
+  kaeru:['The Frog and the Earthworm','Frog','Sumo with the frog who got in trouble for name-calling','Ribbit Leap'],tamura:['General Tamura','General Tamura','Sumo with the general who has run out of arrows','Charge'],
+  inaba:['The White Hare of Inaba','Shark','Sumo with the shark fooled by the hare','Big Bite'],mitsubachi:['The Honeybee\'s Promise','Honeybee','Sumo with the honeybee who promised not to sting','Swarm'],
+  nue:['The Nue','Nue','Sumo with the Nue that haunts the palace roof at night','Black Cloud'],
+  umisachi:['The Lost Fishhook','Umisachi','Sumo with the brother who wants his fishhook back','Unforgiving'],hato:['The Contrary Dove','Young Dove','Sumo with the young dove who always does the opposite','Opposite'],
+  chinzei:['Chinzei Hachiro','Island Giant','Sumo with the red-haired giant of Oni Island','Head-on Charge'],yumedono:['The Hall of Dreams','Blue Dragon','Sumo with the blue dragon who carried the prince over the sea','Sea Leap'],
+  hirame:['The Flounder','Flounder','Sumo with the flounder whose eyes moved from too much glaring','Glare'],sessho:['The Killing Stone','Nine-Tailed Fox','Sumo with the nine-tailed fox who became a poison stone','Poison Mist'],
+  hachikatsugi:['The Bowl-Headed Princess','Bowl Princess','Sumo with the princess whose bowl will not come off','Bowl Guard'],orochi:['Yamata no Orochi','Tipsy Orochi','Sumo with the eight-headed serpent, tipsy on sake'],
+  sukuna:['Sukunabikona','Sukunabikona','Sumo with the palm-sized god who came in a seedpod boat','Nation Building'],iwato:['The Cave of the Sun','Mighty God','Sumo with the strong god who opened the cave and brought the morning','Boulder Toss'],
+  ushikai:['The Ox-Herd Princes','Ox','Sumo with the ox tended by two princes in hiding','Horn Thrust'],tebukuro:['Buying Mittens','Little Fox','Sumo with the little fox who came to town for mittens','Kon Kon'],
+  amedama:['The Candy Drop','Samurai','Sumo with the samurai woken from his nap on the ferry','Candy Splitter'],kamado:['The People\'s Hearths','Hearth','Sumo with the hearth that smokes again after three years','Rice Is Ready'],
+  yukiwatari:['Crossing the Snow','Konzaburo','Sumo with Konzaburo, the fox who invites you to the lantern show','Hard Snow']};for(const e of STORY){const x=SE[e.k];if(x){e.t=x[0];e.name=x[1];e.line=x[2];if(x[3])e.sp=x[3];}}}
 // おはなしのもと（2026-11-10 だいさん「出所のリンクを貼って」）。青空文庫の図書カード。無いものは 書き手のいない昔話
 const AOZ='https:\/\/www.aozora.gr.jp/cards/';
 const SRC={sarukani:['楠山正雄「猿かに合戦」','000329/card18334'],suzume:['楠山正雄「舌切りすずめ」','000329/card18378'],urashima:['楠山正雄「浦島太郎」','000329/card3390'],
   kobutori:['楠山正雄「瘤とり」','000329/card43461'],momotaro:['楠山正雄「桃太郎」','000329/card18376'],kachikachi:['楠山正雄「かちかち山」','000329/card18377'],
   hanasaka:['楠山正雄「花咲かじじい」','000329/card3391'],issun:['楠山正雄「一寸法師」','000329/card43457'],warashibe:['楠山正雄「一本のわら」','000329/card43458'],
   bunbuku:['楠山正雄「文福茶がま」','000329/card18336'],kaguya:['竹取物語（平安時代）・和田万吉の再話','001072/card48310'],yukionna:['小泉八雲『怪談』「雪女」・田部隆次訳','000258/card50326'],
-  kasajizo:['日本の昔話（語りつがれてきた話）'],tsuru:['日本の昔話（語りつがれてきた話）'],omusubi:['日本の昔話（「ねずみの浄土」とも）']};
+  kasajizo:['日本の昔話（語りつがれてきた話）'],tsuru:['日本の昔話（語りつがれてきた話）'],omusubi:['日本の昔話（「ねずみの浄土」とも）'],
+  kurage:['楠山正雄「くらげのお使い」','000329/card18379'],shippei:['楠山正雄「しっぺい太郎」','000329/card50755'],obasute:['楠山正雄「姨捨山」','000329/card43460'],nezumi:['楠山正雄「ねずみの嫁入り」','000329/card18335'],
+  uriko:['楠山正雄「瓜子姫子」','000329/card43459'],tanishi:['楠山正雄「たにしの出世」','000329/card3389'],kuzunoha:['楠山正雄「葛の葉狐」','000329/card18386'],matsuyama:['楠山正雄「松山鏡」','000329/card33214'],
+  kintaro:['楠山正雄「金太郎」','000329/card18337'],oniroku:['楠山正雄「鬼六」','000329/card18389'],osho:['楠山正雄「和尚さんと小僧」','000329/card18387'],tawara:['楠山正雄「田原藤太」','000329/card18338'],
+  ushiwaka:['楠山正雄「牛若と弁慶」','000329/card18384'],neko:['楠山正雄「猫の草紙」','000329/card18380'],fukuro:['楠山正雄「物のいわれ」','000329/card18390'],kaminari:['楠山正雄「雷のさずけもの」','000329/card33209'],
+  rashomon:['楠山正雄「羅生門」','000329/card18340'],shishi:['楠山正雄「物のいわれ」','000329/card18390'],haruyama:['楠山正雄「春山秋山」','000329/card33212'],shiroitori:['楠山正雄「白い鳥」','000329/card33210'],
+  sarutokani:['楠山正雄「物のいわれ」','000329/card18390'],miwa:['楠山正雄「三輪の麻糸」','000329/card33215'],kitsutsuki:['楠山正雄「物のいわれ」','000329/card18390'],hachiman:['楠山正雄「八幡太郎」','000329/card18341'],
+  akadama:['楠山正雄「赤い玉」','000329/card33207'],kaeru:['楠山正雄「物のいわれ」','000329/card18390'],tamura:['楠山正雄「田村将軍」','000329/card18382'],inaba:['鈴木三重吉「古事記物語」（むかでの室、へびの室）','000107/card1530'],
+  mitsubachi:['楠山正雄「物のいわれ」','000329/card18390'],nue:['楠山正雄「鵺」','000329/card18342'],umisachi:['鈴木三重吉「古事記物語」（満潮の玉、干潮の玉）','000107/card1530'],hato:['楠山正雄「物のいわれ」','000329/card18390'],
+  chinzei:['楠山正雄「鎮西八郎」','000329/card18383'],yumedono:['楠山正雄「夢殿」','000329/card18381'],hirame:['楠山正雄「物のいわれ」','000329/card18390'],sessho:['楠山正雄「殺生石」','000329/card18385'],
+  hachikatsugi:['楠山正雄「鉢かつぎ」','000329/card50756'],orochi:['鈴木三重吉「古事記物語」（八俣の大蛇）','000107/card1530'],sukuna:['鈴木三重吉「古事記物語」（むかでの室、へびの室）','000107/card1530'],
+  iwato:['鈴木三重吉「古事記物語」（天の岩屋）','000107/card1530'],ushikai:['鈴木三重吉「古事記物語」（うし飼、うま飼）','000107/card1530'],tebukuro:['新美南吉「手袋を買いに」','000121/card637'],
+  amedama:['新美南吉「飴だま」','000121/card4723'],kamado:['鈴木三重吉「古事記物語」（難波のお宮）','000107/card1530'],yukiwatari:['宮沢賢治「雪渡り」','000081/card45679']};
 function showSrc(){const el=document.getElementById('srcList');el.innerHTML='';
   for(const e of STORY){const r=SRC[e.k];if(!r)continue;const d=document.createElement('div');
     d.innerHTML='<b>'+e.t+'</b>'+L('：',': ')+(r[1]?'<a href="'+AOZ+r[1]+'.html" target="_blank" rel="noopener" style="color:inherit">'+r[0]+'</a>':L(r[0],'Japanese folktale (passed down by word of mouth)'));el.appendChild(d);}}
@@ -555,7 +658,7 @@ const stOpen=e=>ALL||e.d<=jst();
 let CLEAR={};try{CLEAR=JSON.parse(localStorage.getItem('anzumou_story')||'{}');}catch(e){}
 // つぎの話（2026-12-26 だいさん「進めて」）：e の あとで まだ勝っていない ひらいた話。無ければ はじめから さがす。ぜんぶ勝ったら null
 function nextStory(e){const ok=x=>stOpen(x)&&!CLEAR[x.k];return STORY.slice(e?STORY.indexOf(e)+1:0).find(ok)||STORY.find(ok)||null;}
-const stMd=e=>e.d.slice(5).replace('-','/').replace(/^0/,'');   // ひらく日（11/7 の形）
+const stMd=e=>+e.d.slice(5,7)+'/'+(+e.d.slice(8));   // ひらく日（11/7 の形）
 let FWIN=false;   // この試合で はじめて 勝った（ものがたりは まだ）→ 結果の画面で ものがたりへ 案内する
 const noStory=()=>!Object.keys(CLEAR).length;
 for(const k in CH)CH[k].key=k;
@@ -575,13 +678,20 @@ dogApply();
 let HATA=null;   // とどいた果たし状 {name,k:{c,e},c:キャラ,stg}
 function hataOf(name,k){let h=2166136261;for(const ch of name){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}
   return{name,k,c:{...dogC(name,k),hata:true},stg:STG5[(h>>>0)%STG5.length]};}   // 土俵は名前で決まる（同じ子は いつも同じ土俵）
+const CHB={...CH};   // ものがたりの base 用の 写し（12/29 の おろちの話は、力士の おろちが来る 前の日に ひらく）
 for(const k in CH)if(CH[k].from&&!ALL&&CH[k].from>jst())delete CH[k];   // まだ来ていない力士（from の日まで 出さない・?all で全部）
 document.querySelectorAll('tr[data-ch]').forEach(r=>{if(!CH[r.dataset.ch])r.remove();});   // あそびかたの表も 来てから
 const BASE6=Object.keys(CH),BASE5=BASE6.filter(k=>k!=='kintaro'&&k!=='orochi');   // BASE5＝もとの5人（きょうの取組・週の取組は この5人から＝世界共通の表を 変えない）。BASE6＝きんたろう入り（おまかせ・大乱闘・ホームの絵）
-function addNakama(){for(const e of STORY)if(CLEAR[e.k]&&!CH['s_'+e.k]){const b=CH[e.base];
-  CH['s_'+e.k]={...b,key:e.base,sid:e.k,shape:e.shape,name:e.name,icon:e.icon,col:e.col,prop:e.prop,story:e.t,desc:L(`「${e.t}」で勝って なかまに。強さと必殺技は ${b.name} と同じ`,`Joined you after “${e.t}”. Same strength and Special as ${b.name}`)};}}
+// 話の あいて：base の強さに、話の名前・色・姿と 必殺技の呼び名（sp）を かぶせる。うちの子の 毛の色・耳は うつさない（ANZU0）
+const SPD={anzu:L('近くの相手を はじき返す（突進しなくても 押し返せる）','Blasts a nearby opponent away (no dash needed)'),usagi:L('同じ向きへ 2回つづけて 跳ぶ','Hops twice in a row in the same direction'),oni:L('強い突進。当てた相手を 遠くへ飛ばす','A heavy dash that sends the opponent flying'),
+  tanuki:L('1秒 ずっしり 動かない（ぶつかられても 飛ばない）','Will not budge for 1 second, even when rammed'),issun:L('5秒だけ 大きく重くなって、突進する','Grows big and heavy for 5 seconds, then dashes'),kintaro:L('ぶつかった相手を つかんで、自分のうしろへ 投げる。土俵ぎわを 背にしているほど効く','Grabs whoever it runs into and throws them behind. Best with your back to the edge')};
+function stC(e){const b=e.base==='anzu'?ANZU0:CHB[e.base],x=e.x||{};return{...b,key:e.base,shape:e.shape,name:e.name,icon:e.icon,col:e.col,prop:e.prop,x:e.x,earCol:x.e,sp:e.sp||b.sp,spDesc:e.sp?SPD[e.base]:b.spDesc,snd:x.s,pit:x.v};}
+function addNakama(){for(const e of STORY)if(CLEAR[e.k]&&!CH['s_'+e.k]){const n=CHB[e.base].name;
+  CH['s_'+e.k]={...stC(e),sid:e.k,story:e.t,desc:L(`「${e.t}」で勝って なかまに。`,`Joined you after “${e.t}”. `)+(e.sp?L(`強さは ${n} と同じ`,`Same strength as ${n}`):L(`強さと必殺技は ${n} と同じ`,`Same strength and Special as ${n}`))};}}
 // ネットで もらった相手のキャラの名前を 自分の言語に（日本語の人と 英語の人が 取っても読める）
-function locC(c){if(!c||!CH[c.key])return c;const b=CH[c.key],e=c.sid&&STORY.find(x=>x.k===c.sid);return{...c,sp:b.sp,spDesc:b.spDesc,name:e?e.name:(c.shape||c.story)?c.name:b.name};}
+// 姿（shape・x）は 自分の STORY のものを使う（こちらが知らない話の子は 丸のまま。絵の途中で 止まらないように）
+function locC(c){if(!c)return c;const b=CHB[c.key],e=c.sid&&STORY.find(x=>x.k===c.sid);c={...c,shape:e?e.shape:SHP[c.shape]?'plain':c.shape,x:e?e.x:undefined};
+  return b?{...c,sp:e&&e.sp||b.sp,spDesc:e&&e.sp?SPD[e.base]:b.spDesc,name:e?e.name:(c.shape||c.story)?c.name:b.name}:c;}
 addNakama();
 // 番付：勝つと点（よわい1・ふつう2・つよい3）。負けても下がらない
 const BAN=[['序ノ口',0],['序二段',3],['三段目',8],['幕下',15],['十両',25],['前頭',40],['小結',60],['関脇',85],['大関',115],['横綱',150]];
@@ -849,7 +959,7 @@ function drawHud4(){const x=ctx,fs=Math.max(12,Math.min(W,560)*0.034),side=cy-R0
     txt(p.c.icon+p.c.name.replace('いっすんぼうし','いっすん'),xx,yb,fs,Y4.win===i?'#ffd166':'#fff6e6');
     const sub=out?(i===myI()&&!WATCH&&P[i].gh?'📣':'✖'):Y4.win===i?'🏆':OU()&&i===OUEN.tg?'🎯':i===myI()&&!WATCH?L('あなた','You'):'';txt(sub,xx,yb+fs*1.2,fs*0.85,out?'#ff6b6b':'#ffd166');x.globalAlpha=1;});
   x.restore();}
-function mkPlayer(i){const c=(MODE==='net'&&NETC)?NETC[i]:(MODE==='story'&&EP&&i===1)?{...CH[EP.base],shape:EP.shape,name:EP.name,icon:EP.icon,col:EP.col,prop:EP.prop}:(MODE==='hata'&&HATA&&i===1)?HATA.c:CH[PK[i]],a=i?0:Math.PI;
+function mkPlayer(i){const c=(MODE==='net'&&NETC)?NETC[i]:(MODE==='story'&&EP&&i===1)?stC(EP):(MODE==='hata'&&HATA&&i===1)?HATA.c:CH[PK[i]],a=i?0:Math.PI;
   return{i,c,k:(MODE==='story'&&EP&&i===1)?EP.shape:undefined,x:cx+Math.cos(a)*R0*0.45,y:cy,vx:0,vy:0,r:Math.max(24,R0*0.13)*c.r,ang:Math.random()*Math.PI*2,spLock:120,spin:(i?-1:1)*c.spin,
     cd:0,sq:0,out:false,face:0,team:i?css('--p2')||'#4d9de0':css('--p1')||'#ff6b6b',
     held:-1,stam:1,r0:Math.max(24,R0*0.13)*c.r,big:0,curve:0,clCool:0,spUsed:false,fun:0,twice:0,kana:0,cpuWait:Math.random()*40,cpuHold:0,spWarn:0,pitaT:0,sks:skOf(i),skN:{stop:SK_N,rev:SK_N,dodge:SK_N,hataki:SK_N,tame:SK_N},skT:0,skE:'',stopT:0,tame:0,grab:0,thr:null,lift:0,z:0,rot:0,sp2:(!SIM&&WX.on&&WX.moon)?1:0,spMoon:0};}
@@ -893,9 +1003,9 @@ const SND=(()=>{let ac=null,master,sfxG,bgmG,nb,on=true,next=0,stp=0,phrase=null
     click(){const t=now();tone('sine',740,null,t,0.003,0.06,0.18);},
     dash(){const t=now();noise(t,0.16,0.32,'bandpass',1400,1.5,380);},
     hit(s){const t=now(),v=Math.min(1,s/7);tone('sine',150,42,t,0.003,0.28,0.35+0.5*v);tone('sine',300,560,t,0.004,0.12,0.18*v+0.05);noise(t,0.07,0.15+0.3*v,'lowpass',1600);},
-    wan(){const t=now();for(const [dt,v] of[[0,0.55]]){const o=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';
-      o.frequency.setValueAtTime(380,t+dt);o.frequency.exponentialRampToValueAtTime(700,t+dt+0.035);o.frequency.exponentialRampToValueAtTime(260,t+dt+0.2);
-      bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=2.5;env(g,t+dt,0.012,v,0.2);o.connect(bp);bp.connect(g);g.connect(sfxG);o.start(t+dt);o.stop(t+dt+0.26);}
+    wan(m){m=m>.2&&m<3?m:1;const t=now();for(const [dt,v] of[[0,0.55]]){const o=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';   // m＝声の高さ（話の あいて）
+      o.frequency.setValueAtTime(380*m,t+dt);o.frequency.exponentialRampToValueAtTime(700*m,t+dt+0.035);o.frequency.exponentialRampToValueAtTime(260*m,t+dt+0.2);
+      bp.type='bandpass';bp.frequency.value=1100*m;bp.Q.value=2.5;env(g,t+dt,0.012,v,0.2);o.connect(bp);bp.connect(g);g.connect(sfxG);o.start(t+dt);o.stop(t+dt+0.26);}
       noise(t,0.09,0.2,'bandpass',900,2);tone('sine',90,40,t,0.005,0.3,0.4);},
     jump(){const t=now();tone('square',420,1000,t,0.004,0.13,0.12);tone('square',520,1250,t+0.2,0.004,0.13,0.12);},
     kana(){const t=now();tone('sawtooth',95,38,t,0.004,0.4,0.35);tone('square',820,null,t,0.002,0.22,0.1);tone('square',1290,null,t,0.002,0.16,0.07);noise(t,0.12,0.3,'highpass',3000);},
@@ -1086,7 +1196,7 @@ function special(i){
   const k=p.c.key;
   if(k==='anzu'){for(const op of(Y4ON()?P.filter(o=>o!==p):[P[1-i]])){const dx=op.x-p.x,dy=op.y-p.y,d=Math.hypot(dx,dy),RANGE=R0*0.55;   // わん！：近いほど強くはじく（4人では まわりの全員）
     if(d<RANGE&&d>0&&!op.out){const f=R0*0.075*(1-d/RANGE*0.6)/Math.sqrt(op.c.mass)*stSpd();op.vx+=dx/d*f;op.vy+=dy/d*f;op.face=24;op.sq=1;op.hitT=45;}}
-    p.sq=1;shake=Math.max(shake,6);SND.play('wan');if(!SIM)waves.push({x:p.x,y:p.y,r:p.r,max:R0*0.55,life:24});}
+    p.sq=1;shake=Math.max(shake,6);SND.play(p.c.snd||'wan',p.c.pit);if(!SIM)waves.push({x:p.x,y:p.y,r:p.r,max:R0*0.55,life:24});}
   if(k==='usagi'){SND.play('jump');p.twiceAng=p.ang;dash(p,p.c.spMul||1.05);p.twice=12/dil();p.cd=p.c.cd;}
   if(k==='tanuki'){SND.play('pon');p.fun=60;p.vx*=0.3;p.vy*=0.3;shake=Math.max(shake,5);}
   if(k==='issun'){SND.play('kozuchi');p.big=BIG_T;dash(p,1.0);}
@@ -1392,6 +1502,7 @@ function matchEnd(){state='over';if(SIM)return;gcNew(1);FWIN=false;if(TUT===2)tu
     const b0=banOf(REC.pt||0);if(w===0)REC.pt=(REC.pt||0)+({yowai:1,futsuu:2,tsuyoi:3}[MLV||LV]||2);const b1=banOf(REC.pt||0);
     let extra='';
     if(MODE==='story'&&EP){if(w===0){const first=!CLEAR[EP.k];CLEAR[EP.k]=1;try{localStorage.setItem('anzumou_story',JSON.stringify(CLEAR));}catch(e){}addNakama();extra+=L(`📜「${EP.t}」${first?'クリア！':'もう一度 勝った！'}`,`📜 “${EP.t}” ${first?'cleared!':'won again!'}`)+(first?L(`<br>🤝 ${EP.icon}${EP.name} が なかまに なった！（キャラをえらぶ で使える）`,`<br>🤝 ${EP.icon}${EP.name} joined you! (pick them on the Choose screen)`):'');
+        if(first&&nextStory(EP)){const i=Math.floor(STORY.indexOf(EP)/MAKI),es=STORY.slice(i*MAKI,i*MAKI+MAKI);if(es.every(e=>CLEAR[e.k]))extra+=L(`<br>🎊 ${maki(i)} ${es.length}話、ぜんぶ クリア！`,`<br>🎊 ${maki(i)} complete: all ${es.length} tales!`);}
         if(first&&!nextStory(EP)){const n=STORY.filter(stOpen).length,nx=STORY.find(e=>!stOpen(e));extra+=L(`<br>🎊 ものがたり ${n}話、ぜんぶ クリア！`+(nx?`（つぎの話は ${stMd(nx)} に ひらきます）`:''),`<br>🎊 All ${n} tales cleared!`+(nx?` (the next one opens ${stMd(nx)})`:''));}}else extra+=L(`📜「${EP.t}」は また こんど…`,`📜 “${EP.t}” — maybe next time…`);}
     if(MODE==='daily'){const td=ymd(new Date());if(DAILY.d!==td){const y=ymd(new Date(Date.now()-864e5));DAILY={d:td,r:w===0?'勝ち':'負け',run:DAILY.d===y?(DAILY.run||1)+1:1};try{localStorage.setItem('anzumou_daily',JSON.stringify(DAILY));}catch(e){}extra+=L(`📅 きょうの取組：${DAILY.r}（${DAILY.run}日つづけて）`,`📅 Today's Bout: ${wl(DAILY.r)} (${DAILY.run}-day streak)`);
         weekMark(DAILY.r);if(WEEK7)extra+=L('<br>🌙 七日の夢、おしまい（この週 7日 ぜんぶ勝ち！）','<br>🌙 Seven Nights of Dreams, complete (you won all 7 days this week!)');}
@@ -1863,13 +1974,111 @@ ctx.save();ctx.globalAlpha=a;
   const nz=DEEP===2?5:3;   // 連勝中は ぐっすり＝Zzz が5つ
   ctx.textAlign='center';for(let q=0;q<nz;q++){const ph=((t/1100)+q/nz)%1;ctx.globalAlpha=a*(1-ph);ctx.fillStyle='#dfe6ff';ctx.font=`bold ${Math.round(r*(0.35+ph*0.35))}px sans-serif`;ctx.fillText('z',ax+r*0.9+ph*r*0.9,ay-r*0.9-ph*r*1.4);}
   ctx.globalAlpha=a;ctx.fillStyle='#fff6e6';ctx.font=`bold ${Math.max(EN?15:18,Math.min(26,W/(EN?19:15)))}px sans-serif`;const L2=OU()?L('土俵の外から 応援する夢へ','Into a dream of cheering from ringside'):Y4ON()?L('4人の 大乱闘の夢へ','Into a dream of a 4-way brawl'):MODE==='story'&&EP?L('「'+EP.t+'」の 夢へ','Into the dream of “'+EP.t+'”'):MODE==='hata'&&HATA?L('「'+HATA.name+'」が 待つ 土俵の夢へ','Into the dream where '+HATA.name+' awaits'):MODE==='daily'?L('きょうの取組の 夢へ',"Into the dream of Today's Bout"):L('むかしばなしの 土俵の夢へ','Into a dream of folktale sumo');const L1=DEEP===2?L('あんずは ぐっすり…','Anzu is fast asleep…'):DEEP===1?L('あんずは ねがえりを うった…','Anzu tossed and turned…'):L('あんずが ねむると…','When Anzu falls asleep…'),s1=INTRO0>=150?el<70:(DEEP>0&&el<30);   // もう一番の短い入口でも 夢の深さの言葉だけ出す
-  ctx.fillText(s1?L1:L2,W/2,ay+r*2.6);
+  const fitT=(s,y)=>{const m=ctx.measureText(s).width;if(m>W-20)ctx.font=ctx.font.replace(/[\d.]+px/,f=>parseFloat(f)*(W-20)/m+'px');ctx.fillText(s,W/2,y);};   // 長い題は 字を小さく
+  fitT(s1?L1:L2,ay+r*2.6);
   if(WX.on){ctx.font=`bold ${Math.max(14,Math.min(19,W/21))}px sans-serif`;ctx.globalAlpha=a*0.9;ctx.fillText(L('今夜の夢は ',"Tonight's dream: ")+wxName(WX),W/2,ay+r*2.6+28);ctx.globalAlpha=a;}   // 夢の天気
-  if(MODE==='story'&&EP&&!s1){ctx.font=`${Math.max(EN?11:13,Math.min(17,W/(EN?30:24)))}px sans-serif`;ctx.globalAlpha=a*0.85;ctx.fillText(EP.line+L(' おすもう',''),W/2,ay+r*2.6+28);ctx.globalAlpha=a;}
+  if(MODE==='story'&&EP&&!s1){ctx.font=`${Math.max(EN?11:13,Math.min(17,W/(EN?30:24)))}px sans-serif`;ctx.globalAlpha=a*0.85;fitT(EP.line+L(' おすもう',''),ay+r*2.6+28);ctx.globalAlpha=a;}
   ctx.globalAlpha=a*0.55;ctx.font='13px sans-serif';ctx.fillText(L('タップで とばす','Tap to skip'),W/2,ay+r*2.6+(MODE==='story'||WX.on?56:30));ctx.restore();}
+// ===== ものがたりの あいての 姿（2026-12-26）：shape に ここの名前を書くと 耳・くちばし・着物などが つく。強さには 関係ない =====
+// b＝体のうしろ・f＝体の上（顔の下）・a＝顔の上。体の大きさを 1 とした 座標で書く。e＝目の場所が ちがう子・nm＝口は 自分で描く子。c.x＝細かい ちがい（髪・着物の色 など）
+const SHP=(()=>{const O='rgba(0,0,0,.25)',BK='#231a17';
+  const el=(x,y,a,b,f,k,q)=>{ctx.beginPath();ctx.ellipse(x,y,a,b,q||0,0,7);if(f){ctx.fillStyle=f;ctx.fill();}if(k){ctx.lineWidth=.06;ctx.strokeStyle=k;ctx.stroke();}};
+  const pg=(d,f,k)=>{ctx.beginPath();for(let i=0;i<d.length;i+=2)i?ctx.lineTo(d[i],d[i+1]):ctx.moveTo(d[i],d[i+1]);ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill();}if(k){ctx.lineWidth=.06;ctx.strokeStyle=k;ctx.stroke();}};
+  const ln=(d,k,w)=>{ctx.beginPath();for(let i=0;i<d.length;i+=2)i?ctx.lineTo(d[i],d[i+1]):ctx.moveTo(d[i],d[i+1]);ctx.lineWidth=w;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=k;ctx.stroke();ctx.lineCap='butt';ctx.lineJoin='miter';};
+  const cv2=(x0,y0,x1,y1,x2,y2,k,w)=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x1,y1,x2,y2);ctx.lineWidth=w;ctx.lineCap='round';ctx.strokeStyle=k;ctx.stroke();ctx.lineCap='butt';};
+  const rr=(x,y,w,h,r)=>ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);   // 古い iPhone には roundRect が 無い
+  const inB=fn=>{ctx.save();ctx.beginPath();ctx.arc(0,0,.99,0,7);ctx.clip();fn();ctx.restore();};
+  const two=fn=>{fn(-1);fn(1);};
+  const mimi=(c,h,inn)=>two(s=>{pg([s*.2,-.84,s*.64,-h,s*.93,-.5],c,O);pg([s*.43,-.9,s*.64,-h+.2,s*.77,-.72],inn);});   // とがった耳
+  const maru=(c,inn,q)=>two(s=>{el(s*.64,-.78,q,q,c,O);el(s*.64,-.78,q*.55,q*.55,inn);});   // まるい耳
+  const shippo=(c,t,tip)=>{ctx.save();ctx.rotate(Math.sin(t/220)*.12);el(1.06,.2,.27,.62,c,O,.75);el(1.37,-.1,.15,.2,tip,0,.75);ctx.restore();};
+  const ikari=(x,y)=>two(s=>ln([x+s*.46,y-.42,x+s*.15,y-.29],BK,.08));   // つりあがった まゆ
+  const saruF=(x,y)=>{el(x-.24,y-.12,.33,.33,'#f3cba6');el(x+.24,y-.12,.33,.33,'#f3cba6');el(x,y+.14,.48,.34,'#f3cba6');};
+  const ball=(x,y,r)=>el(x,y,r,r,'#fff',O);
+  const fuku=(k)=>{ctx.beginPath();ctx.arc(0,0,.98,Math.PI*.1,Math.PI*.9);ctx.closePath();ctx.fillStyle=k;ctx.fill();ln([-.34,.28,0,.6,.34,.28],'#fff8ea',.07);};   // 着物
+  const kami=(k)=>{ctx.beginPath();ctx.arc(0,0,1.02,Math.PI*1.04,Math.PI*1.96);ctx.quadraticCurveTo(.62,-.62,0,-.6);ctx.quadraticCurveTo(-.62,-.62,-1.01,-.13);ctx.fillStyle=k;ctx.fill();};   // 髪
+  const HR={   // 髪と かぶりもの
+    mage(){kami(BK);el(0,-.88,.36,.17,'#d9b48f');ctx.beginPath();rr(-.1,-1.24,.2,.44,.09);ctx.fillStyle=BK;ctx.fill();},
+    mizura(){two(s=>{el(s*1.0,.04,.17,.34,BK,O);ln([s*.86,.04,s*1.14,.04],'#e9e0c8',.07);});kami(BK);},
+    ebosi(){kami(BK);pg([-.46,-.8,-.34,-1.56,.14,-1.7,.46,-.8],'#1c1a22','rgba(255,255,255,.25)');ln([-.5,-.78,.5,-.78],'#6a5a3a',.07);},
+    hime(){kami(BK);ln([0,-1,0,-.62],'#5a4a44',.035);two(s=>{el(s*.98,.2,.15,.6,BK,0,-s*.1);});},
+    bozu(){ctx.beginPath();ctx.arc(0,0,1,Math.PI*1.08,Math.PI*1.92);ctx.quadraticCurveTo(0,-.78,-.97,-.25);ctx.fillStyle='rgba(90,110,130,.2)';ctx.fill();el(-.34,-.64,.2,.1,'rgba(255,255,255,.75)',0,-.55);},
+    zukin(){ctx.beginPath();ctx.arc(0,0,1.08,Math.PI*.98,Math.PI*2.02);ctx.quadraticCurveTo(.68,-.5,0,-.52);ctx.quadraticCurveTo(-.68,-.5,-1.07,.06);ctx.fillStyle='#f6f3ec';ctx.fill();ctx.lineWidth=.05;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.stroke();two(s=>pg([s*.78,-.16,s*1.08,-.1,s*1.02,.42,s*.86,.36],'#f6f3ec','rgba(0,0,0,.3)'));cv2(-.5,-.86,0,-1.0,.5,-.86,'rgba(0,0,0,.18)',.04);},
+    kabuto(){two(s=>pg([s*.72,-.5,s*1.2,-.16,s*1.12,.26,s*.88,.12],'#7a2320',O));ctx.beginPath();ctx.arc(0,-.12,1.02,Math.PI*1.02,Math.PI*1.98);ctx.quadraticCurveTo(0,-.7,-1.02,-.2);ctx.fillStyle='#3a3238';ctx.fill();two(s=>{ctx.beginPath();ctx.moveTo(s*.06,-.72);ctx.quadraticCurveTo(s*.62,-.92,s*.62,-1.62);ctx.quadraticCurveTo(s*.3,-1.18,0,-.98);ctx.closePath();ctx.fillStyle='#f0c23c';ctx.fill();ctx.lineWidth=.04;ctx.strokeStyle=O;ctx.stroke();});el(0,-.8,.13,.13,'#f7dc7a',O);},
+    toge(){for(let q=0;q<9;q++){const a=Math.PI*(1.04+q*.115);pg([Math.cos(a-.15)*.88,Math.sin(a-.15)*.88,Math.cos(a)*1.42,Math.sin(a)*1.42,Math.cos(a+.15)*.88,Math.sin(a+.15)*.88],'#b5382a',O);}kami('#b5382a');},
+    kan(){kami(BK);pg([-.54,-.78,-.6,-1.3,-.27,-1.04,0,-1.46,.27,-1.04,.6,-1.3,.54,-.78],'#f0c23c',O);el(0,-.94,.1,.1,'#d23b30');},
+    hachi(){ctx.beginPath();ctx.ellipse(0,-.4,1.16,.98,0,Math.PI,0);ctx.fillStyle='#5a3a2a';ctx.fill();ctx.lineWidth=.06;ctx.strokeStyle=O;ctx.stroke();el(0,-.4,1.18,.14,'#3e281d');cv2(-.8,-.8,0,-1.0,.8,-.8,'#d9a441',.06);el(0,-1.38,.3,.08,'#3e281d');}
+  };
+  const fd=(c,s)=>(c.x||{})[s];
+  return{
+    kitsune:{b(p,t,c){const n=fd(c,'o');if(n)for(let q=0;q<n;q++){ctx.save();ctx.rotate(-Math.PI*(.02+q*.96/(n-1))+Math.sin(t/300+q)*.05);el(1.16,0,.5,.16,c.col,O);el(1.55,0,.15,.1,'#fff6e2');ctx.restore();}else shippo(c.col,t,'#fff8ee');mimi(c.col,1.46,'#5a3a2a');},
+      f(p,t,c,x,y){el(x-.17,y+.17,.26,.22,'#fff8ee');el(x+.17,y+.17,.26,.22,'#fff8ee');if(fd(c,'o'))ikari(x,y);},a(p,t,c,x,y){el(x,y+.06,.1,.07,'#2b2018');}},
+    neko:{b(p,t,c){cv2(.7,.5,1.6,.5+Math.sin(t/260)*.12,1.38,-.3,c.col,.2);mimi(c.col,1.32,'#f3b0b8');},
+      f(){inB(()=>{el(-.62,-.62,.52,.44,'#d2934f',0,.5);el(.86,.12,.34,.42,'#6e5746');});},
+      a(p,t,c,x,y){el(x,y+.05,.07,.05,'#e8857f');two(s=>{for(const q of[0,1])ln([x+s*.34,y+.1+q*.1,x+s*.8,y+.03+q*.2],'rgba(40,30,30,.55)',.035);});}},
+    kuma:{b(p,t,c){maru(c.col,'#d3a878',.3);},f(p,t,c,x,y){el(x,y+.18,.38,.28,'#ecd0a8');},a(p,t,c,x,y){el(x,y+.05,.14,.1,'#2b2018');}},
+    saru:{b(p,t,c){two(s=>{el(s*1.0,-.08,.27,.29,c.col,O);el(s*1.02,-.08,.15,.17,'#f3cba6');});pg([-.26,-.88,-.1,-1.26,.04,-1.02,.18,-1.24,.28,-.88],c.col);},
+      f(p,t,c,x,y){saruF(x,y);},a(p,t,c,x,y){two(s=>{el(x+s*.05,y+.06,.025,.03,'#7a4a3a');el(x+s*.44,y+.1,.1,.07,'rgba(226,84,66,.5)');});if(fd(c,'i'))ikari(x,y);}},
+    ushi:{b(p,t,c){two(s=>{ctx.beginPath();ctx.moveTo(s*.42,-.8);ctx.quadraticCurveTo(s*1.0,-.92,s*.88,-1.46);ctx.quadraticCurveTo(s*.62,-1.12,s*.16,-.94);ctx.closePath();ctx.fillStyle='#efe2bd';ctx.fill();ctx.lineWidth=.06;ctx.strokeStyle=O;ctx.stroke();el(s*1.06,-.46,.28,.15,c.col,O,s*.35);});},
+      f(p,t,c,x,y){inB(()=>{el(-.66,-.5,.46,.38,'#3d3734',0,.4);el(.8,.2,.36,.46,'#3d3734',0,-.3);});el(x,y+.24,.44,.25,'#f3c4b4');},a(p,t,c,x,y){two(s=>el(x+s*.17,y+.16,.045,.06,'#8a5548'));}},
+    tori:{nm:1,b(p,t,c){const k=fd(c,'k');two(s=>el(s*1.0,.14,.24,.52,c.x.w,O,s*(.28+.16*Math.sin(t/170))));if(k==='fuku')two(s=>pg([s*.3,-.88,s*.78,-1.34,s*.88,-.52],c.col,O));if(k==='hato')pg([-.1,-.94,.02,-1.2,.14,-.94],c.col);},
+      f(p,t,c,x,y){const k=fd(c,'k');if(k==='fuku'){two(s=>el(x+s*.29,y-.12,.31,.31,'#f7e8cb'));inB(()=>{for(let q=0;q<3;q++)for(const s of[-.5,0,.5])cv2(s-.12,.34+q*.24,s,.44+q*.24,s+.12,.34+q*.24,'rgba(70,40,20,.4)',.05);});}
+        else inB(()=>{el(0,.72,.74,.6,c.x.h);if(k==='kitsu'){el(0,-1.02,.86,.44,'#d23b30');for(const s of[-1,1])for(let q=0;q<2;q++)ln([s*.72,.1+q*.2,s*.92,.02+q*.2],'rgba(255,255,255,.75)',.07);}});},
+      a(p,t,c,x,y){const k=fd(c,'k');if(k==='kitsu'){const C=Math.cos(p.ang),N=Math.sin(p.ang),y1=y+.12;pg([x-N*.12,y1+C*.12,x+C*.8,y1+N*.8,x+N*.12,y1-C*.12],'#4a4038',O);}
+        else pg([x-.13,y+.04,x+.13,y+.04,x,y+(p.cd>0?.36:.29)],'#e8a030',O);}},
+    kaeru:{b(p,t,c){two(s=>el(s*.46,-.8,.34,.32,c.col,O));},f(p,t,c){inB(()=>el(0,.78,.76,.6,'#eaf3c8'));two(s=>ball(s*.46,-.84,.23));},e:(s,C,N)=>[s*.46+C*.07,-.84+N*.07],
+      a(p,t,c,x,y){cv2(x-.42,y+.1,x,y+.34,x+.42,y+.1,'rgba(30,60,20,.7)',.05);two(s=>el(x+s*.5,y+.12,.1,.07,'rgba(240,110,90,.45)'));}},
+    mukade:{b(p,t,c){for(let i=3;i>0;i--){const X=.5+.4*i,Y=.34+.1*Math.sin(t/180+i*1.3),R=.62-.1*i;ln([X-.05,Y-R-.16,X+.04,Y,X-.05,Y+R+.18],'#f0a03c',.09);el(X,Y,R,R,'#a5472a',O);}
+        two(s=>{for(let q=0;q<5;q++)ln([s*.8,-.3+q*.24,s*(1.24+.05*Math.sin(t/120+q*1.6)),-.22+q*.26],'#f0a03c',.09);cv2(s*.2,-.9,s*.3,-1.5,s*(.8+.06*Math.sin(t/240)),-1.52,'#f0a03c',.07);});},
+      f(){inB(()=>{for(let q=0;q<5;q++)cv2(-1,-.72+q*.42,0,-.5+q*.42,1,-.72+q*.42,'rgba(80,20,10,.35)',.06);});},
+      a(p,t,c,x,y){two(s=>{ctx.beginPath();ctx.moveTo(x+s*.12,y+.2);ctx.quadraticCurveTo(x+s*.42,y+.26,x+s*.1,y+.5);ctx.quadraticCurveTo(x+s*.2,y+.32,x+s*.12,y+.2);ctx.fillStyle='#4a160c';ctx.fill();});ikari(x,y);}},
+    hachi:{b(p,t){two(s=>{el(s*.68,-.86,.27,.56,'rgba(236,246,255,.8)','rgba(60,80,110,.35)',s*(.62+.22*Math.sin(t/38)));cv2(s*.18,-.9,s*.2,-1.24,s*.42,-1.3,'#33261a',.05);el(s*.42,-1.3,.07,.07,'#33261a');});pg([.88,.2,1.36,.44,.84,.5],'#33261a');},
+      f(){inB(()=>{ctx.fillStyle='#3a2c1e';ctx.fillRect(-1,-.78,2,.2);ctx.fillRect(-1,.27,2,.16);ctx.fillRect(-1,.7,2,.3);});}},
+    kani:{b(p,t,c){two(s=>{for(let q=0;q<3;q++)ln([s*.74,.28+q*.18,s*1.16,.2+q*.24,s*1.3,.46+q*.24],'#c14a32',.1);ln([s*.78,-.1,s*1.16,-.34],c.col,.18);ctx.save();ctx.translate(s*1.22,-.66);ctx.rotate(s*(.22+.18*Math.sin(t/210)));ctx.beginPath();ctx.moveTo(0,-.02);ctx.arc(0,0,.36,-Math.PI/2+.4,Math.PI*1.5-.4);ctx.closePath();ctx.fillStyle=c.col;ctx.fill();ctx.lineWidth=.06;ctx.strokeStyle=O;ctx.stroke();ctx.restore();ln([s*.27,-.8,s*.31,-1.14],c.col,.12);});},
+      f(){two(s=>ball(s*.31,-1.2,.19));},e:(s,C,N)=>[s*.31+C*.05,-1.2+N*.05],a(p,t,c,x,y){two(s=>el(x+s*.36,y+.1,.12,.08,'rgba(255,220,180,.55)'));}},
+    same:{nm:1,b(p,t,c){ctx.beginPath();ctx.moveTo(-.36,-.86);ctx.quadraticCurveTo(-.06,-1.42,.42,-1.56);ctx.quadraticCurveTo(.22,-1.16,.4,-.82);ctx.closePath();ctx.fillStyle=c.col;ctx.fill();ctx.lineWidth=.06;ctx.strokeStyle=O;ctx.stroke();ctx.save();ctx.rotate(Math.sin(t/200)*.1);pg([.86,.3,1.46,-.22,1.28,.28,1.44,.78],c.col,O);ctx.restore();two(s=>pg([s*.82,.1,s*1.26,.56,s*.76,.52],c.col,O));},
+      f(){inB(()=>el(0,.84,.9,.62,'#eef4f6'));},a(p,t,c,x,y){ctx.beginPath();ctx.ellipse(x,y+.12,.38,.26,0,0,Math.PI);ctx.closePath();ctx.fillStyle='#5a1f24';ctx.fill();for(let q=0;q<5;q++)pg([x-.36+q*.145,y+.11,x-.22+q*.145,y+.11,x-.29+q*.145,y+.23],'#fff');ikari(x,y);}},
+    kurage:{b(p,t){for(let q=0;q<6;q++){const X=-.7+q*.28,w=Math.sin(t/240+q*.9)*.12;ctx.beginPath();ctx.moveTo(X,.5);ctx.bezierCurveTo(X+.12+w,.8,X-.14-w,1.1,X+w,1.46);ctx.lineWidth=.1;ctx.lineCap='round';ctx.strokeStyle='#e39ab8';ctx.stroke();ctx.lineCap='butt';}},
+      f(){inB(()=>{el(-.38,-.56,.2,.12,'rgba(255,255,255,.6)',0,-.5);el(.42,-.5,.13,.08,'rgba(255,255,255,.45)');for(let q=0;q<7;q++)el(-.9+q*.3,.82,.17,.2,'rgba(255,255,255,.45)');});},
+      a(p,t,c,x,y){two(s=>el(x+s*.46,y+.08,.12,.08,'rgba(235,90,120,.45)'));}},
+    kabe:{f(){inB(()=>{ctx.fillStyle='#7d8894';ctx.fillRect(-1,.24,2,.8);for(let k=-4;k<6;k++){ln([k*.34-.5,.24,k*.34+.4,1.1],'#f7f4ec',.07);ln([k*.34+.4,.24,k*.34-.5,1.1],'#f7f4ec',.07);}ln([-1,.24,1,.24],'#5d6670',.06);});
+        pg([-1.2,-.52,-.84,-1.04,.84,-1.04,1.2,-.52],'#4a5058',O);ln([-.86,-1.06,.86,-1.06],'#6b727b',.12);for(let q=0;q<7;q++)el(-1.05+q*.35,-.5,.15,.13,'#666d76',O);}},
+    kamado:{b(p,t){for(let q=0;q<3;q++){const h=((t/1500)+q/3)%1;el((q-1)*.32+Math.sin(t/420+q*2)*.1,-1.2-h*.7,.13+h*.14,.12+h*.12,`rgba(255,255,255,${(.75*(1-h)).toFixed(2)})`);}},
+      f(p,t){el(0,-.72,.86,.18,'#2f3136',O);ctx.beginPath();rr(-.56,-1.0,1.12,.24,.06);ctx.fillStyle='#b27c46';ctx.fill();ctx.lineWidth=.05;ctx.strokeStyle=O;ctx.stroke();ctx.fillStyle='#8a5a30';ctx.fillRect(-.12,-1.12,.24,.14);
+        inB(()=>{el(0,.94,.46,.3,'#2b1a12');const z=.06*Math.sin(t/70);pg([-.3,1,-.2,.76+z,-.06,.88,.04,.68-z,.16,.88,.24,.78+z,.32,1],'#ff8a2a');pg([-.14,1,0,.82+z,.14,1],'#ffd84d');});}},
+    tanishi:{b(p,t){two(s=>{ln([s*.42,-.74,s*.98,-1.02+Math.sin(t/300+s)*.05],'#a8946f',.1);el(s*.98,-1.02+Math.sin(t/300+s)*.05,.09,.09,'#6b5638');});el(0,-.7,.76,.46,'#77603f',O);el(.05,-1.06,.52,.34,'#8a7049',O);el(.09,-1.36,.3,.22,'#77603f',O);el(.11,-1.56,.13,.11,'#8a7049',O);cv2(-.5,-.62,0,-.9,.52,-.72,'rgba(50,34,16,.4)',.06);},
+      a(p,t,c,x,y){two(s=>el(x+s*.44,y+.1,.1,.07,'rgba(226,110,84,.4)'));}},
+    ryu:{b(p,t,c){for(let q=0;q<13;q++){const a=Math.PI*(.92+q*.0967);pg([Math.cos(a-.16)*.9,Math.sin(a-.16)*.9,Math.cos(a+.1)*1.32,Math.sin(a+.1)*1.32,Math.cos(a+.16)*.9,Math.sin(a+.16)*.9],'#eaf7ff','rgba(40,80,130,.35)');}
+        const w=Math.sin(t/240)*.12;ctx.beginPath();ctx.moveTo(.6,.6);ctx.bezierCurveTo(1.5,.9+w,1.9,.1,1.42+w,-.42);ctx.lineCap='round';ctx.lineWidth=.36;ctx.strokeStyle='#2f6ea6';ctx.stroke();ctx.lineWidth=.26;ctx.strokeStyle=c.col;ctx.stroke();ctx.lineCap='butt';pg([1.3+w,-.36,1.36+w,-.86,1.48+w,-.62,1.66+w,-.7,1.56+w,-.36],'#eaf7ff','rgba(40,80,130,.35)');
+        two(s=>{ln([s*.3,-.86,s*.46,-1.3,s*.36,-1.66],'#e2b84a',.13);ln([s*.46,-1.28,s*.78,-1.46],'#e2b84a',.1);});},
+      f(p,t,c,x,y){el(x,y+.2,.44,.26,'#d6ecfb');},a(p,t,c,x,y){two(s=>{el(x+s*.14,y+.1,.045,.035,'#2f5f8a');cv2(x+s*.32,y+.16,x+s*.9,y-.1+Math.sin(t/260+s)*.12,x+s*1.2,y+.34,'#e2b84a',.06);ln([x+s*.48,y-.36,x+s*.15,y-.3],'#eaf7ff',.11);});}},
+    shishi:{b(p,t){for(let q=0;q<13;q++){const a=q/13*Math.PI*2+.1;el(Math.cos(a)*1.02,Math.sin(a)*1.02,.3,.3,'#3f9a6b','rgba(20,60,40,.35)');el(Math.cos(a)*1.02,Math.sin(a)*1.02,.13,.13,'#5fbb8a');}},
+      f(p,t,c,x,y){el(x-.17,y+.2,.27,.23,'#fff2d4');el(x+.17,y+.2,.27,.23,'#fff2d4');},a(p,t,c,x,y){el(x,y+.05,.17,.11,'#c0392b');two(s=>{ln([x+s*.48,y-.34,x+s*.14,y-.3],'#7a4a18',.11);pg([x+s*.16,y+.28,x+s*.08,y+.28,x+s*.12,y+.4],'#fff');});}},
+    nue:{b(p,t,c){for(const [X,Y,A,B] of[[-.95,.72,.55,.3],[.95,.74,.55,.3],[0,.98,.8,.3],[-.5,.94,.5,.3],[.52,.95,.5,.3]])el(X+Math.sin(t/600+X)*.06,Y,A,B,'rgba(52,46,78,.82)');shippo('#e08a3e',t,'#fff8ee');maru('#c98a4a','#f3cba6',.24);},
+      f(p,t,c,x,y){inB(()=>{two(s=>{for(let q=0;q<4;q++)pg([s*1.02,-.55+q*.36,s*.56,-.4+q*.34,s*1.02,-.32+q*.36],'#3a2a1c');});pg([-.36,-1.02,-.24,-.62,-.12,-1.02],'#3a2a1c');pg([-.1,-1.02,0,-.52,.1,-1.02],'#3a2a1c');pg([.12,-1.02,.24,-.62,.36,-1.02],'#3a2a1c');});saruF(x,y);},
+      a(p,t,c,x,y){ikari(x,y);two(s=>pg([x+s*.17,y+.24,x+s*.08,y+.24,x+s*.12,y+.38],'#fff'));}},
+    hirame:{b(p,t,c){ctx.save();ctx.rotate(Math.sin(t/260)*.08);pg([1.1,-.05,1.76,-.42,1.62,0,1.76,.4,1.1,.1],'#8a6c46',O);ctx.restore();el(0,.02,1.34,1.0,'#94754c',O);for(let q=0;q<26;q++){const a=q/26*Math.PI*2;ln([Math.cos(a)*1.02,Math.sin(a)*.86,Math.cos(a)*1.29,.02+Math.sin(a)*.95],'rgba(70,48,24,.35)',.04);}},
+      f(){inB(()=>{for(const [X,Y,R] of[[-.7,.1,.12],[.62,-.4,.13],[.7,.24,.1],[.36,-.74,.1],[-.36,.78,.12],[.4,.8,.1],[-.82,-.36,.08]])el(X,Y,R,R*.8,'rgba(92,66,36,.55)');for(const [X,Y] of[[.5,-.1],[-.55,.36],[.1,.84],[.82,-.1]])el(X,Y,.05,.05,'rgba(255,250,235,.8)');});ball(-.46,-.46,.24);ball(.06,-.62,.24);},
+      e:(s,C,N)=>[(s<0?-.46:.06)+C*.07,(s<0?-.46:-.62)+N*.07],a(){ln([-.74,-.66,-.24,-.62],'#5c4224',.09);ln([-.18,-.86,.3,-.76],'#5c4224',.09);}},
+    kaminari:{b(p,t){ctx.beginPath();ctx.arc(0,-.1,1.38,Math.PI*.98,Math.PI*2.02);ctx.lineWidth=.07;ctx.strokeStyle='#9a6a2c';ctx.stroke();for(let q=0;q<7;q++){const a=Math.PI*(.99+q*.17),X=Math.cos(a)*1.38,Y=-.1+Math.sin(a)*1.38;el(X,Y,.21,.21,'#fbf1da','#9a6a2c');cv2(X-.09,Y+.02,X,Y-.12,X+.09,Y+.02,'#d23b30',.06);}
+        for(const [X,Y] of[[-.5,-.82],[-.18,-.98],[.18,-.98],[.5,-.82]])el(X,Y,.24,.2,'#4a2a20');two(s=>pg([s*.5,-.8,s*.6,-1.34,s*.24,-.92],'#f3e3b0',O));},
+      f(){inB(()=>{ctx.fillStyle='#f3c33c';ctx.fillRect(-1,.6,2,.5);for(let k=-3;k<4;k++)pg([k*.3-.06,.62,k*.3+.06,.62,k*.3+.02,.86],'#3a2a1c');});},
+      a(p,t,c,x,y){two(s=>pg([x+s*.15,y+.22,x+s*.04,y+.22,x+s*.09,y+.36],'#fff'));}},
+    hito:{b(p,t,c){if(fd(c,'n')){el(0,-.5,1.16,1.16,'#ffd45a');for(let q=0;q<11;q++){const a=Math.PI*(.98+q*.104);ln([Math.cos(a)*1.3,-.5+Math.sin(a)*1.3,Math.cos(a)*1.56,-.5+Math.sin(a)*1.56],'#ffc02e',.1);}}if(fd(c,'g'))two(s=>{for(let q=0;q<4;q++)el(s*(1.1+q*.1),-.5+q*.27,.17,.46,'#fff','rgba(70,80,110,.3)',s*(1.15-q*.3)+Math.sin(t/320)*.08*s);});if(c.x.r==='hime'){el(0,.12,1.13,1.02,BK);}},
+      f(p,t,c){fuku(c.x.c);HR[c.x.r]();},a(p,t,c,x,y){const m=fd(c,'m');if(m){two(s=>ln([x+s*.46,y-.38,x+s*.14,y-.32],BK,.1));}if(m===2)two(s=>el(x+s*.12,y+.13,.14,.05,BK,0,s*.25));if(m===2)el(x,y+.4,.2,.11,BK);}}
+  };})();
+// 目の場所が ちがう子の 目（いつも・目を回す・ふんばる・ねむる）
+function eyeAt(p,e){const C=Math.cos(p.ang),N=Math.sin(p.ang),r=p.r;ctx.fillStyle=ctx.strokeStyle='#222';const X=(p.out&&!(p.gh&&p.gh.w<=0))||p.face>0;
+  for(const s of[-1,1]){const q=e(s,C,N),x=q[0]*r,y=q[1]*r,d=r*.1;ctx.lineWidth=Math.max(1.5,r*.07);ctx.beginPath();
+    if(X){ctx.moveTo(x-d,y-d);ctx.lineTo(x+d,y+d);ctx.moveTo(x+d,y-d);ctx.lineTo(x-d,y+d);ctx.stroke();}
+    else if(p.sleep||p.nap>0){ctx.arc(x,y-r*.04,d,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+    else if(p.fun>0){ctx.moveTo(x-d,y);ctx.lineTo(x+d,y);ctx.stroke();}
+    else{ctx.ellipse(x,y,r*.09,r*.12,0,0,7);ctx.fill();}}
+  if(X)p.face=Math.max(0,p.face-1);}
+function shpD(S,w,p,t){if(!S||!S[w])return;ctx.save();ctx.scale(p.r,p.r);S[w](p,t,p.c,Math.cos(p.ang)*.25,Math.sin(p.ang)*.25);ctx.restore();}
 function drawPoyo(p,t){
   const sp=Math.hypot(p.vx,p.vy),mv=Math.atan2(p.vy,p.vx),k=p.k||p.c.shape||p.c.key;
-  const st=1+Math.min(0.18,sp*0.02)+p.sq*0.08,sq=1/st;
+  const st=1+Math.min(0.18,sp*0.02)+p.sq*0.08,sq=1/st,S=SHP[k];
   ctx.save();ctx.translate(p.x,p.y);
   // 足もとの輪（チームの色）・ふんばり中は根っこ
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,p.r*0.9,p.r*0.95,p.r*0.27,0,0,7);ctx.fill();
@@ -1904,6 +2113,7 @@ function drawPoyo(p,t){
     ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2;ctx.fillStyle=p.c.col;}
   if(k==='kintaro'){ctx.save();ctx.rotate(0.6);ctx.fillStyle='#8a5a2a';ctx.fillRect(-p.r*0.07,-p.r*1.45,p.r*0.14,p.r*1.2);   // せなかの まさかり
     ctx.fillStyle='#c8ccd2';ctx.beginPath();ctx.moveTo(p.r*0.02,-p.r*1.42);ctx.lineTo(p.r*0.5,-p.r*1.55);ctx.quadraticCurveTo(p.r*0.62,-p.r*1.2,p.r*0.5,-p.r*0.88);ctx.lineTo(p.r*0.02,-p.r*1.05);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+  shpD(S,'b',p,t);
   // 体
   ctx.save();ctx.rotate(mv);ctx.scale(st,sq+Math.sin(t/180+p.i)*0.03);
   const bc=k==='tanuki'&&p.fun>0?'#6f7378':p.c.col;   // 茶がまのときは鉄の色
@@ -1924,22 +2134,25 @@ function drawPoyo(p,t){
   if(k==='orochi'){ctx.strokeStyle='rgba(30,70,40,.35)';ctx.lineWidth=1.5;for(let q=0;q<5;q++){const yy=p.r*(0.05+q*0.16),ww=Math.sqrt(Math.max(0,1-(yy/p.r)**2))*p.r*0.8;for(let x=-ww;x<ww;x+=p.r*0.26){ctx.beginPath();ctx.arc(x+(q%2)*p.r*0.13,yy,p.r*0.12,0.1*Math.PI,0.9*Math.PI);ctx.stroke();}}   // うろこ
     if(p.nap>0&&!p.out){ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,30,60,.8)';ctx.fillStyle='#fff';for(const q of[0,0.5]){const z=((t/500)+q)%1,fs=Math.round(p.r*(0.45+z*0.3));ctx.font=`900 ${fs}px sans-serif`;ctx.globalAlpha=1-z;const zx=p.r*0.6+z*p.r*0.5,zy=-p.r*1.1-z*p.r*0.8;ctx.strokeText('Z',zx,zy);ctx.fillText('Z',zx,zy);}
       ctx.globalAlpha=1;ctx.font=`${Math.round(p.r*0.62)}px sans-serif`;ctx.textBaseline='middle';ctx.fillText('🍶',-p.r*1.05,p.r*0.15);ctx.textBaseline='alphabetic';}}   // お酒で ねむっている
-  if(p.c.prop){ctx.font=`${Math.round(p.r*0.75)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.c.prop,0,-p.r*1.05);ctx.textBaseline='alphabetic';}
+  shpD(S,'f',p,t);
+  if(p.c.prop){ctx.font=`${Math.round(p.r*0.75)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const q=(p.c.x||{}).p||[0,-1.05];ctx.fillText(p.c.prop,p.r*q[0],p.r*q[1]);ctx.textBaseline='alphabetic';}
   // あんずのたれ耳（体の前）
   if(k==='anzu'&&!p.c.ear)for(const s of[-1,1]){ctx.fillStyle=p.c.earCol||'#c98a58';ctx.beginPath();ctx.ellipse(s*p.r*0.82,p.r*0.05,p.r*0.24,p.r*0.42,s*0.2,0,7);ctx.fill();}
   // 顔
   const ox=Math.cos(p.ang)*p.r*0.25,oy=Math.sin(p.ang)*p.r*0.25;
   if(p.c.dark){ctx.fillStyle='#e6cdb0';ctx.beginPath();ctx.ellipse(ox,oy+p.r*0.15,p.r*0.3,p.r*0.24,0,0,7);ctx.fill();for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(ox+s*p.r*0.28,oy-p.r*0.13,p.r*0.17,p.r*0.2,0,0,7);ctx.fill();}}   // 黒っぽい毛は 目と口のまわりを明るく
   ctx.fillStyle='#222';ctx.strokeStyle='#222';
-  if((p.out&&!(p.gh&&p.gh.w<=0))||p.face>0){ctx.lineWidth=2.5;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-4,ey-4);ctx.lineTo(ex+4,ey+4);ctx.moveTo(ex+4,ey-4);ctx.lineTo(ex-4,ey+4);ctx.stroke();}p.face=Math.max(0,p.face-1);}
-  else if(p.sleep||p.nap>0){ctx.lineWidth=2.5;for(const s of[-1,1]){ctx.beginPath();ctx.arc(ox+s*p.r*0.28,oy-p.r*0.16,p.r*0.1,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
+  if(S&&S.e)eyeAt(p,S.e);
+  else if((p.out&&!(p.gh&&p.gh.w<=0))||p.face>0){ctx.lineWidth=2.5;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-4,ey-4);ctx.lineTo(ex+4,ey+4);ctx.moveTo(ex+4,ey-4);ctx.lineTo(ex-4,ey+4);ctx.stroke();}p.face=Math.max(0,p.face-1);}
+  else if(p.sleep||p.nap>0||(p.c.x&&p.c.x.z&&!(p.cd>0))){ctx.lineWidth=2.5;for(const s of[-1,1]){ctx.beginPath();ctx.arc(ox+s*p.r*0.28,oy-p.r*0.16,p.r*0.1,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}}
   else if(p.fun>0){ctx.lineWidth=3;for(const s of[-1,1]){const ex=ox+s*p.r*0.28,ey=oy-p.r*0.12;ctx.beginPath();ctx.moveTo(ex-5,ey);ctx.lineTo(ex+5,ey);ctx.stroke();}}
   else for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(ox+s*p.r*0.28,oy-p.r*0.12,p.r*0.09,p.r*0.13,0,0,7);ctx.fill();}
   if(k==='anzu'){ctx.fillStyle='#4e3029';ctx.beginPath();ctx.ellipse(ox,oy+p.r*0.06,p.r*0.11,p.r*0.08,0,0,7);ctx.fill();}
   if(k==='tanuki'&&!(p.fun>0))for(const s of[-1,1]){ctx.fillStyle='rgba(60,45,35,.45)';ctx.beginPath();ctx.ellipse(ox+s*p.r*0.3,oy-p.r*0.08,p.r*0.2,p.r*0.16,s*0.3,0,7);ctx.fill();}   // 目のまわりの黒
   if(k==='tanuki'){ctx.fillStyle='#2b2018';ctx.beginPath();ctx.ellipse(ox,oy+p.r*0.06,p.r*0.1,p.r*0.07,0,0,7);ctx.fill();}
   if(k==='usagi'){ctx.fillStyle='#e88';ctx.beginPath();ctx.ellipse(ox,oy+p.r*0.05,p.r*0.06,p.r*0.045,0,0,7);ctx.fill();}
-  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(ox,oy+p.r*0.2,p.r*(p.cd>0?0.13:0.08),0,Math.PI);ctx.fill();
+  if(!S||!S.nm){ctx.fillStyle='#222';ctx.beginPath();ctx.arc(ox,oy+p.r*0.2,p.r*(p.cd>0?0.13:0.08),0,Math.PI);ctx.fill();}
+  shpD(S,'a',p,t);
   if(k==='orochi'&&!(p.nap>0)){ctx.strokeStyle='#d23b30';ctx.lineWidth=2;const tl=p.r*(0.18+0.06*Math.sin(t/90));ctx.beginPath();ctx.moveTo(ox,oy+p.r*0.26);ctx.lineTo(ox,oy+p.r*0.26+tl);ctx.stroke();}
   if(k==='oni'){ctx.fillStyle='#fff';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(ox+s*p.r*0.14,oy+p.r*0.22);ctx.lineTo(ox+s*p.r*0.08,oy+p.r*0.36);ctx.lineTo(ox+s*p.r*0.02,oy+p.r*0.22);ctx.fill();}}
   // まわし（チームの色）
@@ -1958,14 +2171,21 @@ function loop(t){if(window.__REC)return;const dt=Math.min(40,t-last)/16.67;last=
 
 // ===== えらぶ画面 =====
 function doll(k,i,r,x,y){return{i,k:CH[k].shape||CH[k].key,c:CH[k],x,y,vx:0,vy:0,r,r0:r,ang:i?Math.PI:0,sq:0,held:-1,spUsed:true,spLock:0,fun:0,kana:0,big:0,cd:0,face:0,out:false,noArrow:true,team:i?css('--p2'):css('--p1')};}
-function onCanvas(c,fn){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const d=Math.max(1,devicePixelRatio||1);
+// 小さい絵を まとめて あとで描く：大きさを ぜんぶ読んでから 描く（1つ描くたびに 並べ直しが 起きて 重くなっていた）
+let CVQ=[];function cvLater(c,fn){if(!CVQ.length)requestAnimationFrame(()=>{const q=CVQ;CVQ=[];const z=q.map(x=>[x[0].clientWidth,x[0].clientHeight]);q.forEach((x,i)=>onCanvas(x[0],x[1],z[i]));});CVQ.push([c,fn]);}
+function onCanvas(c,fn,wh){const w=wh?wh[0]:c.clientWidth,h=wh?wh[1]:c.clientHeight;if(!w||!h)return;const d=Math.max(1,devicePixelRatio||1);
   if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
   const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);const keep=ctx;ctx=g;try{fn(g,w,h);}finally{ctx=keep;}}
-function mkPick(el,list,get,set){el.innerHTML='';for(const [k,v] of Object.entries(list)){const b=document.createElement('button');b.className='ch'+(get()===k?' on':'');
+let NKO=[0,0];   // なかまの ひきだし（あなた・あいて）
+function mkPick(el,list,get,set){el.innerHTML='';let es=Object.entries(list);const nj=el.id==='pick1'?1:0,nk=es.filter(q=>q[1].sid);
+  if(nk.length>9)es=[...es.filter(q=>!q[1].sid),...(NKO[nj]?[]:nk.filter(q=>q[0]===get())),['nk'],...(NKO[nj]?nk:[])];   // なかまが 10人から ひきだしに しまう（えらんでいる子は 出しておく）
+  for(const [k,v] of es){const b=document.createElement('button');
+  if(k==='nk'){b.className='ghost';b.style.cssText='flex:0 0 100%;margin:0;padding:8px;font-size:14px';b.textContent=L(`🤝 なかま ${nk.length}人 `,`🤝 ${nk.length} friends `)+(NKO[nj]?'▲':'▼');b.setAttribute('aria-expanded',!!NKO[nj]);b.onclick=()=>{NKO[nj]=NKO[nj]?0:1;renderPick();};el.appendChild(b);continue;}
+  b.className='ch'+(get()===k?' on':'');
   const isCh=!!CH[k];
   if(isCh){b.innerHTML=`<canvas></canvas><span>${v.name}</span>`;}else b.innerHTML=`<b style="font-size:${list.random?30:22}px;line-height:50px">${v.icon}</b>${v.name}`;
   b.onclick=()=>{set(k);renderPick();if(k==='random'){document.getElementById('desc').innerHTML=`🎲<b>${RND.name}</b>${L('：',': ')}${RND.desc}`;}else showDesc(isCh?k:null,isCh?null:k);if(isCh){pvKey=k;pvT0=performance.now();}};el.appendChild(b);
-  if(isCh){const c=b.querySelector('canvas'),i=el.id==='pick1'?1:0;requestAnimationFrame(()=>onCanvas(c,(g,w,h)=>drawPoyo(doll(k,i,Math.min(17,h*0.32)*(CH[k].r**0.5),w/2,h*0.46),0)));}}}
+  if(isCh)cvLater(b.querySelector('canvas'),(g,w,h)=>{if(CH[k])drawPoyo(doll(k,nj,Math.min(17,h*0.32)*(CH[k].r**0.5),w/2,h*0.46),0);});}}
 let pvKey='anzu',pvT0=0;
 const RND={name:L('おまかせ','Random'),icon:'🎲',desc:L('毎試合、あいてのキャラが かわる','A different opponent every match')},OPPL={...CH,random:RND};
 let oppSel='random';try{const v=localStorage.getItem('anzumou_opp');if(v&&(v==='random'||CH[v])){oppSel=v;if(CH[v])pick[1]=v;}}catch(e){}
@@ -1981,7 +2201,7 @@ function drawPv(t){const c=document.getElementById('pvCv');onCanvas(c,(g,w,h)=>{
       q.x=p.x+Math.cos(Math.PI*m)*50-Math.min(1,e*3)*w*0.22;q.z=Math.sin(Math.PI*m)*38;q.rot=-m*Math.PI*2;if(!q.z)drawPoyo(q,t);else{drawPoyo(p,t);drawPoyo(q,t);}}
     if(k==='orochi'){const q=doll(pvKey==='anzu'?'usagi':'anzu',1,24,w*0.72,h*0.5+6),m=Math.min(1,s/0.25),hit=s>0.25,back=Math.max(0,Math.min(1,(s-0.3)/0.3));p.ang=0;   // 首が のびて とどく → もどって ねむる
       p.neck=s<0.6?{a:0,L:r*0.3+(hit?1-back:m)*(w*0.72-24-r*0.42-w*0.3-r*0.3)}:null;if(s>0.6)p.nap=1;q.x+=hit?Math.min(1,(s-0.25)*3)*w*0.2:0;q.face=hit?9:0;drawPoyo(q,t);}
-    g.font='900 20px sans-serif';g.textAlign='center';g.fillStyle=css('--ink');g.fillText(CH[k].icon+' '+spName(CH[k]),w*0.7,28);}
+    g.font='900 20px sans-serif';g.textAlign='center';g.fillStyle=css('--ink');g.fillText(CH[pvKey].icon+' '+spName(CH[pvKey]),w*0.7,28);}
   else{g.font='14px sans-serif';g.textAlign='center';g.fillStyle=css('--sub');g.fillText(L('必殺技を見せるよ…','Watch the Special…'),w*0.7,28);}
   drawPoyo(p,t);});}
 // ホームの「たいせん」の絵：あなた vs あいて（さわると えらぶ画面）
@@ -1994,7 +2214,7 @@ function drawVs(t){const c=document.getElementById('vsCv');onCanvas(c,(g,w,h)=>{
   g.font='900 30px sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeStyle='#000';g.fillStyle='#ffd166';g.strokeText('VS',w/2,h*0.5);g.fillText('VS',w/2,h*0.5);
   g.font='bold 13px sans-serif';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3;const st=(stageSel==='omakase'?'🎲 '+OMAKASE.name:STG[stageSel].icon+' '+STG[stageSel].name);g.strokeText(st,w/2,20);g.fillText(st,w/2,20);});
   document.getElementById('vsTxt').textContent=firstOK()?L('🔰 はじめは やさしい あいてから','🔰 Your first bout is an easy one'):L(`🔴 ${CH[pick[0]].name}　🔵 ${oppSel==='random'?'🎲おまかせ':CH[pick[1]].name}　${LVS[LV].icon} ${LVS[LV].name}　✏️ かえる`,`🔴 ${CH[pick[0]].name}　🔵 ${oppSel==='random'?'🎲 Random':CH[pick[1]].name}　${LVS[LV].icon} ${LVS[LV].name}　✏️ Change`);}
-function showRec(){const W_=L('勝','W'),L_=L('敗','L'),rows=Object.keys(CH).map(k=>{const c=REC.c[k]||{w:0,l:0};return `<tr><td>${CH[k].icon} ${CH[k].name}</td><td>${c.w}${W_}</td><td>${c.l}${L_}</td></tr>`;}).join('');
+function showRec(){const W_=L('勝','W'),L_=L('敗','L'),rows=Object.keys(CH).filter(k=>!CH[k].sid||REC.c[k]).map(k=>{const c=REC.c[k]||{w:0,l:0};return `<tr><td>${CH[k].icon} ${CH[k].name}</td><td>${c.w}${W_}</td><td>${c.l}${L_}</td></tr>`;}).join('');
   const rate=REC.m?Math.round(REC.w/REC.m*100)+'%':'—';
   document.getElementById('recBody').innerHTML=`<table class="rec"><tr><td>${L('通算','Total')}</td><td>${REC.w}${W_}</td><td>${REC.l}${L_}</td></tr><tr><td>${L('勝率','Win rate')}</td><td colspan="2">${rate}</td></tr>
     <tr><td>${L('いまの連勝','Current streak')}</td><td colspan="2">${REC.st}</td></tr><tr><td>${L('さいこう連勝','Best streak')}</td><td colspan="2">${REC.best}</td></tr>
@@ -2017,12 +2237,22 @@ for(let k=0;k<70;k++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*inn
 document.getElementById('b1p').onclick=()=>{gcEv('taisen');netClose();MODE='free';EP=null;FSTG=null;MLV=null;newMatch(true);};
 document.getElementById('bOuen').onclick=()=>{gcEv('ouen');netClose();ouenStart();};   // 📣 きょうの応援
 document.getElementById('b4p').onclick=()=>{gcEv('yonin');netClose();OUEN=null;MODE='yonin';EP=null;FSTG=null;MLV=null;newMatch(true);};   // 🎪 4人の大乱闘
-function showStory(){const el=document.getElementById('storyList');el.innerHTML='';
-  for(const e of STORY){const o=stOpen(e),b=document.createElement('button');b.className='ghost';b.style.cssText='display:flex;align-items:center;gap:10px;text-align:left;margin:0;width:100%';
-    const md=stMd(e);
-    b.innerHTML=`<span style="font-size:26px">${o?e.icon:'🔒'}</span><span style="flex:1"><b>${e.t}</b><br><small>${o?L('あいて ','vs ')+e.name+L('・',' · ')+STG[e.stg].icon+STG[e.stg].name+L('・',' · ')+LVS[e.lv].name:L(md+' のリールで ひらく','Opens on '+md)}</small></span><span style="font-size:12px;text-align:center">${CLEAR[e.k]?L('✅<br>なかま','✅<br>Friend'):''}</span>`;
-    b.disabled=!o;if(!o)b.style.opacity='.5';
-    b.onclick=()=>storyGo(e);el.appendChild(b);}}
+// 一覧（2026-12-26 だいさん「進めて」・話が毎晩ふえるので）：上に「今夜の話」と「つづきから」、下は 15話ずつの巻（つぎに取る話の巻だけ ひらいておく）。WJ＝絵文字と名前の間で 折れないようにする字
+const WJ='\u2060',MAKI=15,maki=i=>L('一二三四五六七八九十'[i]+'の巻','Book '+(i+1)),stNo=e=>STORY.indexOf(e)+1,tonight=()=>STORY.find(e=>e.d===jst());
+// 1話ぶんのボタン。絵は 土俵と同じ あいての姿（まだの話は 影だけ）
+function stBtn(e,cls,head){const o=stOpen(e),b=document.createElement('button');b.className=cls+' st';b.disabled=!o;b.onclick=()=>storyGo(e);
+  b.innerHTML='<canvas></canvas><span>'+(head?`<small>${head}</small>`:'')+`<b>${L(`第${stNo(e)}話 `,stNo(e)+'. ')}${e.t}</b><small>${o?L('あいて ','vs ')+e.name+L('・',' · ')+STG[e.stg].icon+WJ+STG[e.stg].name+L('・',' · ')+LVS[e.lv].icon+WJ+LVS[e.lv].name:'🔒 '+L(stMd(e)+' のリールで ひらく','Opens on '+stMd(e))}</small></span>${CLEAR[e.k]?`<i>${L('✅<br>なかま','✅<br>Friend')}</i>`:''}`;
+  cvLater(b.firstChild,(g,w,h)=>{const p=doll('anzu',1,h*0.3*CHB[e.base].r**0.5,w/2,h*0.57);p.c=stC(e);p.k=e.shape;drawPoyo(p,0);
+    if(!o){g.globalCompositeOperation='source-atop';g.fillStyle='#8d8378';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';}});
+  return b;}
+function showStory(){const el=$('storyList'),top=$('storyTop'),td=tonight(),nx=nextStory(null);el.innerHTML=top.innerHTML='';
+  if(td)top.appendChild(stBtn(td,'go yoru',L('🌙 今夜の話','🌙 Tonight’s tale')));
+  if(nx&&nx!==td)top.appendChild(stBtn(nx,'go b2',noStory()?L('▶ はじめから','▶ Start here'):L('▶ つづきから','▶ Continue')));
+  const cur=Math.floor((nx?stNo(nx)-1:Math.max(0,STORY.filter(stOpen).length-1))/MAKI);
+  for(let i=0;i*MAKI<STORY.length;i++){const es=STORY.slice(i*MAKI,i*MAKI+MAKI),c=es.filter(e=>CLEAR[e.k]).length,d=document.createElement('details');d.className='maki';
+    d.innerHTML=`<summary><b>${maki(i)}</b><span>${L(`第${i*MAKI+1}〜${i*MAKI+es.length}話`,`Tales ${i*MAKI+1}–${i*MAKI+es.length}`)}</span>${c}/${es.length}${c===es.length?' ✅':''}</summary>`;
+    const fill=()=>{if(d.children.length<2)for(const e of es)d.appendChild(stBtn(e,'ghost'));};d.ontoggle=()=>{if(d.open)fill();};
+    if(i===cur){d.open=true;fill();}el.appendChild(d);}}
 function storyGo(e){gcEv('story-'+e.k);netClose();MODE='story';EP=e;FSTG=e.stg;MLV=e.lv;$('storyP').hidden=true;newMatch(true);}
 // 結果の画面の 大きいボタン：ものがたりで勝ったら「つぎの話へ」、はじめて勝った人には「ものがたりへ」（前は メニューに もどって 選び直さないと 先へ 進めなかった）。
 // 出ている間は もう一番を 細いボタンに。果たし状では「送り返す」が先
@@ -2077,11 +2307,11 @@ function homeInfo(){bashoInfo();const d=dailyCfg(),td=ymd(new Date()),bd=documen
   bd.innerHTML=L('📅 きょうの取組',"📅 Today's Bout")+(DAILY.d===td?(DAILY.r==='勝ち'?' ✅':' ✖'):'')+`<span class="wk">${weekMarks()}</span>`;   // 週の取組（●＝きょう まだ）
   {const ob=document.getElementById('bOuen'),b4=document.getElementById('b4p'),op=ouOpen();ob.hidden=!op;b4.parentNode.className=op?'row2':'';b4.style.cssText=op?'':'width:100%;margin:4px 0';}   // ひらくまでは 大乱闘が 横いっぱい
   {const o=ouenCfg(),c=CH[o.ks[o.tg-1]];document.getElementById('bOuen').innerHTML=L('📣 きょうの応援',"📣 Today's Cheer")+(OUREC.d===td?(OUREC.ok?' ✅':' ✖'):'')+`<span class="wk">${L('🎯'+c.icon+c.name+' を 1位に','Make 🎯'+c.icon+c.name+' win')}</span>`;}
-  const n=STORY.filter(stOpen).length,c=STORY.filter(e=>CLEAR[e.k]).length;document.getElementById('bStory').textContent=L('📜 ものがたり ','📜 Stories ')+`${c}/${n}`;}
+  const n=STORY.filter(stOpen).length,c=STORY.filter(e=>CLEAR[e.k]).length;const tn=tonight();document.getElementById('bStory').innerHTML=L('📜 ものがたり ','📜 Stories ')+`${c}/${n}`+(tn?`<span class="wk">${L('🌙 今夜は ','🌙 ')+tn.t}</span>`:'');}
 homeInfo();
 document.getElementById('bHow').onclick=()=>{document.getElementById('title').hidden=true;document.getElementById('howto').hidden=false;document.querySelector('#howto .box').scrollTop=0;};
 const $=id=>document.getElementById(id);
-$('bPick').onclick=$('vsCv').onclick=()=>{$('title').hidden=true;$('pickP').hidden=false;renderPick();pvT0=performance.now();};
+$('bPick').onclick=$('vsCv').onclick=()=>{$('title').hidden=true;$('pickP').hidden=false;NKO=[0,0];renderPick();pvT0=performance.now();};
 $('bPickOk').onclick=()=>{$('pickP').hidden=true;$('title').hidden=false;homeInfo();};
 $('bMore').onclick=()=>{$('title').hidden=true;$('moreP').hidden=false;};$('bMoreClose').onclick=()=>{$('moreP').hidden=true;$('title').hidden=false;};
 {const sb=$('bShk'),st=()=>sb.textContent=L('🌀 画面の揺れ：','🌀 Screen shake: ')+shkName();st();
