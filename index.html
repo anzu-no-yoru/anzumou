@@ -108,7 +108,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <div class="row2"><button id="bDaily" class="go b2">📅 きょうの取組</button><button id="bStory" class="go b2">📜 ものがたり</button></div>
     <button id="bNet" class="go b2" style="width:100%;margin:4px 0">🌐 ネットたいせん（だれかと・友だちと）</button>
     <div class="row2"><button id="bPick" class="ghost">🐩 えらぶ</button><button id="bHow" class="ghost">📖 あそびかた</button><button id="bMore" class="ghost">☰ もっと</button></div>
-    <p id="keyHint"><b>ちょん</b>＝突進　<b>下の丸ボタン</b>か<b>長押し</b>＝必殺技<span class="kb">（キーボードは <kbd>スペース</kbd>）</span></p>
+    <p id="keyHint"><b>ちょん</b>＝突進　<b>下の丸ボタン</b>＝必殺技<span class="kb"><br>キーボード：<kbd>スペース</kbd>＝突進　<kbd>W</kbd>＝必殺技</span></p>
   </div>
 </div>
 <div class="panel" id="dogP" hidden>
@@ -222,9 +222,9 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <h3>うごかしかた（画面のどこでも）</h3>
     <ol>
       <li>自分のキャラのまわりで、<b>矢印がくるくる回っている</b>。向きは選べない。始まりの向きは毎番ばらばら。</li>
-      <li>矢印が相手の方を向いた瞬間に<b>「ちょん」とタップ</b>。その向きへ、まっすぐ「ぽよん」と突進する。</li>
+      <li>矢印が相手の方を向いた瞬間に<b>「ちょん」とタップ</b>。触れた瞬間に、その向きへ まっすぐ「ぽよん」と突進する。</li>
       <li>突進のあとは少し休み（矢印がうすい間は押せない）。</li>
-      <li><b>ぐっと長押し（0.4秒）で必殺技</b>。キャラのまわりの輪が一周すると出る。たいせんでは1番に1回。「のこった！」から2秒たつと使える。</li>
+      <li><b>土俵の下の丸ボタンで必殺技</b><span class="kb">（キーボードは <kbd>W</kbd>）</span>。たいせんでは1番に1回。「のこった！」から2秒たつと使える。</li>
     </ol>
     <h3>土俵ぎわの連打合戦「こらえろ！」と うっちゃり</h3>
     <ul>
@@ -298,7 +298,7 @@ button.go.big{font-size:22px;padding:14px 18px;width:100%;margin:8px 0 4px}
     <ul>
       <li>「☰ もっと」の 🏅 きろく で、通算の勝ち負け・連勝・押し出した回数・土俵ぎわでこらえた回数・キャラごとの成績が見られる（たいせんだけ数える。このスマホの中だけに残る）。</li>
       <li>試合が終わると、インスタの縦（4:5）の結果の画像が出る。画像を長押しで保存できる。</li>
-      <li>はじめて遊ぶときだけ、「ちょん」と「長押し」のお手本が出る。</li>
+      <li>はじめて遊ぶときだけ、「ちょん」と「必殺技」のお手本が出る。</li>
       <li><b>📔 夢日記</b>…取るたびに1行ずつ たまる（たいせん・ものがたり・きょうの取組）。「夢日記をコピー」で最近の30行を送れる。</li>
       <li><b>🏷 二つ名</b>…通算の取り口で「うっちゃりの あんず」「ピタッの名人 あんず」などの 二つ名がつく。</li>
       <li><b>🎞 決まり手</b>…試合が決まった点の 最後の3秒が、結果の画面で くり返し流れる。</li>
@@ -337,9 +337,9 @@ const HOW_EN=EN?`<h2>📖 How to Play</h2>
 <li>As time passes, the ring slowly shrinks (red line).</li></ul>
 <h3>Controls (tap anywhere)</h3>
 <ol><li><b>An arrow keeps spinning</b> around your character. You cannot aim it. Its starting direction is random every round.</li>
-<li><b>Tap</b> the instant the arrow points at the opponent. You dash straight that way.</li>
+<li><b>Tap</b> the instant the arrow points at the opponent. You dash straight that way the moment you touch.</li>
 <li>After a dash you rest for a moment (you cannot tap while the arrow is faint).</li>
-<li><b>Press and hold (0.4 s) for your Special.</b> It fires when the ring around your character completes. Once per round in Battle, usable 2 seconds after “Nokotta!”.</li></ol>
+<li><b>Tap the round button for your Special</b><span class="kb"> (<kbd>W</kbd> on a keyboard)</span>. Once per round in Battle, usable 2 seconds after “Nokotta!”.</li></ol>
 <h3>Edge stand “Hold on!” and Utchari</h3>
 <ul><li>Only <b>when the opponent is one point from winning</b>: if you are knocked to the edge, you stop there and it becomes <b>“Hold on! Mash!”</b>. <b>Once per match for each player</b> (“🪢 Edge stand” under your name; it glows when ready).</li>
 <li>The pushed side <b>mashes to hold on</b>; the pushing side <b>mashes to push through</b>. If the gauge reaches the left (Hold), or stays near the middle for 2.5 seconds, you held. If it reaches the right, you are pushed out.</li>
@@ -398,7 +398,7 @@ const HOW_EN=EN?`<h2>📖 How to Play</h2>
 if(EN){document.title='Anzumou — Anzu\'s Dream Sumo';const Q=(q,h)=>{const e=document.querySelector(q);if(e)e.innerHTML=h;},labs=document.querySelectorAll('#pickP .lab');
   Q('#bBack','← Menu');Q('#title h1','Anzumou <span style="font-size:15px">Night Ring</span>');Q('#title .tag','Sumo in the folktale dreams of Anzu, a sleeping toy poodle');
   Q('#b1p','Battle');Q('#b4p','🎪 4-Way Brawl');Q('#bNet','🌐 Online Battle');Q('#bPick','🐩 Choose');Q('#bHow','📖 Rules');Q('#bMore','☰ More');
-  Q('#keyHint','<b>Tap</b> = dash　<b>Round button</b> or <b>hold</b> = Special <span class="kb">(keyboard: <kbd>Space</kbd>)</span>');
+  Q('#keyHint','<b>Tap</b> = dash　<b>Round button</b> = Special <span class="kb"><br>Keyboard: <kbd>Space</kbd> = dash　<kbd>W</kbd> = Special</span>');
   Q('#moreH','☰ More');Q('#bpr','Practice');Q('#bw','👀 Watch');Q('#bRec','🏅 Records');Q('#bDiary','📔 Dream Diary');Q('#bInstall','📲 Add to Home Screen (opens like an app)');
   Q('#iosHint','📲 On iPhone: Share button → “Add to Home Screen” to open it full-screen like an app');Q('#bMoreClose','Close');
   if(labs.length>=5){labs[0].innerHTML='🔴 You <small style="font-weight:400">(win in 📜Stories to make new friends)</small>';labs[1].innerHTML='🔵 Opponent';labs[2].innerHTML='Ring';labs[3].innerHTML='Computer level';
@@ -620,7 +620,7 @@ const TH={   // 土俵ごとの色
 };
 let pick=['anzu','oni'],stage='yuki',stageSel='omakase';
 
-const WIN=3,ROUND_T=30,HOLD=24;   // 長押し＝0.4秒（60fps で24コマ）
+const WIN=3,ROUND_T=30;   // 力士の held（長押しの数え）は 2026-12-26 から使わない。ネットで送る並びを変えないため -1 のまま残す
 let P,ringR,state='menu',cpu=false,score=[0,0],roundT=0,shake=0,parts=[],banner=null,last=performance.now(),freeze=0,flakes=[];
 // 画面の揺れの強さ（2026-11-25）：ふつう1・よわい0.4・なし0。☰ もっと で切りかえ（localStorage anzumou_shk）。決めていない人は 端末の「視差効果を減らす」がオンなら よわい
 const SHK_LV=[1,0.4,0];let SHK=1;try{const s=localStorage.getItem('anzumou_shk');SHK=s!=null&&SHK_LV.includes(+s)?+s:(matchMedia('(prefers-reduced-motion: reduce)').matches?0.4:1);}catch(e){}
@@ -924,7 +924,7 @@ const SND=(()=>{let ac=null,master,sfxG,bgmG,nb,on=true,next=0,stp=0,phrase=null
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>SND.unlock(),{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest('button'))SND.play('click');});
 
-// ===== はじめての人のお手本（1回だけ）：①矢印が向いたら ちょん ②長押しで必殺技 =====
+// ===== はじめての人のお手本（1回だけ）：①矢印が向いたら ちょん ②丸ボタンで必殺技 =====
 function tutSeen(){try{return localStorage.getItem('anzumou_tut')==='1';}catch(e){return false;}}
 function tutEnd(){TUT=0;try{localStorage.setItem('anzumou_tut','1');}catch(e){}}
 // ===== きろく（このスマホの localStorage だけ） =====
@@ -1011,7 +1011,7 @@ function onNet(m){if(!NET)return;
   if(NET.role==='host'){
     if(m.t==='hi'){if(NET.wait&&netMid()&&state!=='over'){NET.wait=0;netSend({t:'start',c:NETC,sk:NSK});return;}   // つなぎ直し：続きから（点・場所は 次の「様子」で そろう）
       NET.wait=0;NETC=[CH[pick[0]],locC(m.c)];const g=Array.isArray(m.sk)?m.sk.map(k=>SKS[k]?k:'none').slice(0,2):['none','none'];NSK=[SKSEL,g];document.getElementById('netP').hidden=true;netStart();}
-    else if(m.t==='sk'){if(INTRO>30)INTRO=30;}else if(m.t==='skl'){useSkill(1,m.k);}else if(m.t==='st'){stampGot(1,m.k);}else if(m.t==='d')down(1);else if(m.t==='u')up(1);else if(m.t==='sp')special(1);
+    else if(m.t==='sk'){if(INTRO>30)INTRO=30;}else if(m.t==='skl'){useSkill(1,m.k);}else if(m.t==='st'){stampGot(1,m.k);}else if(m.t==='d')down(1);else if(m.t==='sp')special(1);
     else if(m.t==='re'&&state==='over')netStart();}
   else{if(NET.wait&&(m.t==='start'||m.t==='snap')){NET.wait=0;NET.retry=0;}
     if(m.t==='start'){NETC=(m.c||[]).map(locC);NSK=m.sk||null;MODE='net';document.getElementById('netP').hidden=true;newMatch(false);}
@@ -1163,26 +1163,27 @@ function drawSpBtn(t){const b=spBtn();if(!b||state==='menu'||state==='over')retu
   const f=spFace(p,b.r);ctx.drawImage(f,b.x-b.r,b.y-b.r*1.2,b.r*2,b.r*2);
   ctx.font=`bold ${Math.round(b.r*0.3)}px sans-serif`;ctx.fillStyle='#fff';ctx.fillText(p.spUsed?L('つかった','Used'):L('必殺技','Special'),b.x,b.y+b.r*0.5);ctx.textBaseline='alphabetic';ctx.restore();}
 function inSpBtn(e){const b=spBtn();if(!b)return false;const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*W/rc.width,y=(e.clientY-rc.top)*H/rc.height;return Math.hypot(x-b.x,y-b.y)<b.r+14;}
-// 押した長さで分ける：押した瞬間ではなく、離したとき（短い）か 0.4秒たったとき（長い）に決める
-function down(i){if(state!=='play'||!P||UT)return;if(i===myI()&&cheerOn()){cheer(null);return;}if(CL){if(i===CL.d||(i===CL.a&&!CL.solo))clashTap(i);return;}const p=P[i];if(p.held<0)p.held=0;}
-function up(i){if(!P)return;const p=P[i];if((p.held>=0&&p.held<HOLD)||p.held===-3)tap(i);p.held=-1;}
+// 触れた瞬間に突進する（2026-12-26 だいさん「入れて」）。前は 離したときに突進・0.4秒の長押しで必殺技だった → 離すまでの 約0.1秒に 矢印が 約19度 進むので、矢印が合った瞬間に押した人ほど 外れていた
+function down(i){if(state!=='play'||!P||UT)return;if(i===myI()&&cheerOn()){cheer(null);return;}if(CL){if(i===CL.d||(i===CL.a&&!CL.solo))clashTap(i);return;}tap(i);}
+function pressSp(){if(!spReady())return;if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'sp'});else special(0);SND.buzz(40);}   // 必殺技：丸ボタンか W
+function sendUp(){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'u'});}   // 子：離した合図。前の版の親は これで突進するので 送りつづける（いまの親は 見ない）
 const KEY0=['a','s','f',' '];
 addEventListener('keydown',e=>{if((e.target&&e.target.tagName==='INPUT')||e.repeat||PAUSE)return;const k=e.key.toLowerCase(),j=k==='q'?0:k==='e'?1:-1;if(j<0)return;const sk=(P&&P[myI()]&&P[myI()].sks||[])[j];if(!SKS[sk])return;
   if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'skl',k:sk});else useSkill(0,sk);});   // Q＝左・E＝右   // 2人で1台はやめた（2026-11-08 だいさん「ネット対戦かコンピューター対戦になる」）
 addEventListener('keydown',e=>{if((e.target&&e.target.tagName==='INPUT')||e.repeat)return;const k=e.key.toLowerCase();
   if((k==='p'||k==='escape')&&!bPause.hidden){e.preventDefault();setPause(!PAUSE);return;}if(PAUSE)return;
+  if(k==='w'){if(!CL&&!UT&&spBtn())pressSp();return;}   // W＝必殺技（左の技 Q と 右の技 E の あいだのキー）
   if(KEY0.includes(k)){e.preventDefault();if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'d'});else down(0);}});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();
-  if(KEY0.includes(k)){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'u'});else up(0);}});
+addEventListener('keyup',e=>{if(KEY0.includes(e.key.toLowerCase()))sendUp();});
 const ptr={};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(PAUSE){setPause(false);return;}if(STP){stampTap(e);return;}
   if(!(INTRO>0)&&cheerOn()){const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)*W/rc.width,y=(e.clientY-rc.top)*H/rc.height;cheer(Math.atan2(y-cy,x-cx));return;}   // 📣 タップした所の外から 応援
   if(!CL&&!UT&&state==='play'&&!WATCH){const k=inSkBtn(e);if(k){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'skl',k});else useSkill(0,k);return;}}
-  if(NET&&NET.role==='guest'&&MODE==='net'){if(INTRO>30){netSend({t:'sk'});return;}if(!CL&&state==='play'&&inSpBtn(e)){if(spReady()){netSend({t:'sp'});SND.buzz(40);}return;}ptr[e.pointerId]=1;netSend({t:'d'});return;}
+  if(NET&&NET.role==='guest'&&MODE==='net'){if(INTRO>30){netSend({t:'sk'});return;}if(!CL&&state==='play'&&inSpBtn(e)){pressSp();return;}ptr[e.pointerId]=1;netSend({t:'d'});return;}
   if(INTRO>30){INTRO=30;return;}if(WATCH)return;
-  if(!CL&&!UT&&state==='play'&&inSpBtn(e)){if(spReady()){special(0);SND.buzz(40);}return;}   // 必殺技ボタン（連打合戦の間は どこでも連打）
+  if(!CL&&!UT&&state==='play'&&inSpBtn(e)){pressSp();return;}   // 必殺技ボタン（連打合戦の間は どこでも連打）
   ptr[e.pointerId]=0;down(0);});
-for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{const i=ptr[e.pointerId];if(i!=null){if(NET&&NET.role==='guest'&&MODE==='net')netSend({t:'u'});else up(i);delete ptr[e.pointerId];}});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(ptr[e.pointerId]!=null){sendUp();delete ptr[e.pointerId];}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ===== コンピューター =====
@@ -1277,11 +1278,10 @@ function step(dt){
     for(const p of P){
       if(wxA()==='kaze'){const k=R0*0.00012*dt;p.vx+=Math.cos(WIND_A)*k;p.vy+=Math.sin(WIND_A)*k;}   // 夢の天気の風（2026-11-10）
       if(p.spMoon>0){p.spMoon-=dt;if(p.spMoon<=0){p.spMoon=0;p.spUsed=false;}}
-      if(p.held>=0){p.held+=dt;if(p.held>=HOLD){if(p.spUsed||p.spLock>0)p.held=-3;else{p.held=-2;special(p.i);}}}   // -3＝必殺技はもう使った→離したら突進   // -2＝この押しはもう使った
       if(p.spWarn>0){p.spWarn-=dt;if(p.spWarn<=0){p.spWarn=0;special(p.i);}}   // 「！」のあとで必殺技
       if(p.stopT>0){p.stopT-=dt;p.vx*=Math.pow(0.8,dt);p.vy*=Math.pow(0.8,dt);}   // ふんばる
       if(p.tame>0)p.tame=Math.max(0,p.tame-dt);   // ため：2秒で 消える
-      if(p.spLock>0)p.spLock-=dt;if(!(p.spWarn>0))p.ang+=p.spin*dt;p.cd=Math.max(0,p.cd-dt);p.sq*=Math.pow(0.86,dt);
+      if(p.spLock>0)p.spLock-=dt;if(!(p.spWarn>0))p.ang+=p.spin*dt*(TUT===1&&p.i===0&&!SIM?0.5:1);p.cd=Math.max(0,p.cd-dt);p.sq*=Math.pow(0.86,dt);   // お手本①の間だけ 自分の矢印は 半分の速さ（「いま！」を見てから押しても 間に合う）
       if(p.twice>0){p.twice-=dt;if(p.twice<=0){const a=p.ang;p.ang=p.twiceAng;dash(p,p.c.spMul||1.05);p.ang=a;}}
       if(p.fun>0){p.fun-=dt;p.vx*=Math.pow(0.6,dt);p.vy*=Math.pow(0.6,dt);}
       if(p.kana>0)p.kana-=dt;
@@ -1774,7 +1774,7 @@ function draw(t){
     if(state==='play'){const tx=me.x+Math.cos(me.ang)*me.r*1.85,ty=me.y+Math.sin(me.ang)*me.r*1.85,good=angDiff(me.ang,Math.atan2(P[1].y-me.y,P[1].x-me.x))<0.35;
       ctx.strokeStyle=good?'#7cfc9a':'#ffd166';ctx.lineWidth=4;ctx.globalAlpha=.6+.4*Math.sin(t/120);ctx.beginPath();ctx.arc(tx,ty,me.r*0.5+(good?8:0),0,7);ctx.stroke();ctx.globalAlpha=1;
       if(good){ctx.font=`900 ${Math.max(24,R0*0.11)}px sans-serif`;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#7cfc9a';ctx.strokeText(L('いま！','Now!'),me.x,me.y-me.r-30);ctx.fillText(L('いま！','Now!'),me.x,me.y-me.r-30);}}}
-  if(state==='play'&&PRACTICE){ctx.font='14px sans-serif';ctx.fillStyle=th?th.txt:css('--sub');ctx.fillText(L('土俵＝突進　丸ボタン・長押し＝必殺技（何回でも）','Ring = dash　Round button / hold = Special (unlimited)'),cx,H-SAFEB-22);}
+  if(state==='play'&&PRACTICE){ctx.font='14px sans-serif';ctx.fillStyle=th?th.txt:css('--sub');ctx.fillText(L('土俵＝突進　丸ボタン＝必殺技（何回でも）','Ring = dash　Round button = Special (unlimited)'),cx,H-SAFEB-22);}
   ctx.restore();
   if(INTRO>0&&P)drawDream(t);
   if(NET&&NET.wait&&MODE==='net'){const left=Math.max(0,25-(performance.now()-NET.wait)/1000);ctx.save();ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff6e6';   // つなぎ直しの間
@@ -1810,8 +1810,6 @@ function drawPoyo(p,t){
   if(p.fun>0){ctx.strokeStyle='#8a5a2a';ctx.lineWidth=4;for(let q=0;q<6;q++){const a=q/6*Math.PI*2+0.3;ctx.beginPath();ctx.moveTo(Math.cos(a)*p.r*0.6,p.r*0.9+Math.sin(a)*p.r*0.15);ctx.lineTo(Math.cos(a)*p.r*1.25,p.r*0.95+Math.sin(a)*p.r*0.35);ctx.stroke();}
     ctx.globalAlpha=0.35+0.25*Math.sin(t/60);ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(0,0,p.r*1.35,0,7);ctx.fill();ctx.globalAlpha=1;}
   if(p.kana>0){ctx.globalAlpha=0.5;ctx.fillStyle='#ff5a3a';ctx.beginPath();ctx.arc(0,0,p.r*1.3,0,7);ctx.fill();ctx.globalAlpha=1;}
-  // 長押しの「ため」の輪
-  if(p.held>=0&&!p.spUsed&&!(p.spLock>0)){ctx.strokeStyle=p.team;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,p.r*1.45,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p.held/HOLD));ctx.stroke();}
   // 耳・角（体の後ろ）
   ctx.fillStyle=p.c.col;ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=2;
   if(k==='usagi')for(const s of[-1,1]){ctx.save();ctx.rotate(s*0.25);ctx.beginPath();ctx.ellipse(s*p.r*0.25,-p.r*1.15,p.r*0.2,p.r*0.6,0,0,7);ctx.fill();ctx.stroke();
@@ -2111,7 +2109,7 @@ function drawStampBubbles(t){if(Y4ON())return;for(const i of[0,1]){const b=SB[i]
   ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.max(15,R0*0.075);ctx.font=`bold ${fs}px sans-serif`;const w=Math.max(fs*4.6,ctx.measureText(s.e+' '+s.t).width+fs*1.3);
   ctx.fillStyle='#fffaf0';ctx.strokeStyle=p.team;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x-w/2*k,y-fs*0.95,w*k,fs*1.9,fs*0.8);ctx.fill();ctx.stroke();
   ctx.fillStyle='#3a2a1a';ctx.font=`bold ${fs}px sans-serif`;ctx.fillText(s.e+' '+s.t,x,y+1);ctx.restore();}}
-function setPause(v){if(PAUSE===v)return;PAUSE=v;bPause.textContent=v?'▶':'⏸';SND.hold(v);for(const p of P||[])p.held=-1;}
+function setPause(v){if(PAUSE===v)return;PAUSE=v;bPause.textContent=v?'▶':'⏸';SND.hold(v);}
 bPause.onclick=e=>{e.stopPropagation();setPause(!PAUSE);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!bPause.hidden&&state==='play')setPause(true);});
 function drawPause(){ctx.save();ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(20,14,10,.92)';const bw=Math.min(W-40,R0*1.5),bh=R0*0.55;ctx.beginPath();ctx.roundRect(cx-bw/2,cy-bh/2,bw,bh,18);ctx.fill();ctx.textAlign='center';ctx.fillStyle='#fff6e6';
